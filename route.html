@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muras — Маршрут</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+
+    <style>
+        :root {
+            --bg: #070b16;
+            --bg2: #0c1224;
+            --card: rgba(18, 26, 51, .88);
+            --card2: rgba(255, 255, 255, .04);
+            --text: #eef2ff;
+            --muted: #a8b3d6;
+            --line: rgba(255, 255, 255, .10);
+            --primary: #7c5cff;
+            --primary2: #5fe3ff;
+            --success: #35d07f;
+            --warning: #ffd76a;
+            --danger: #ff6b7a;
+            --shadow: 0 28px 70px rgba(0, 0, 0, .34);
+            --radius: 28px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(124, 92, 255, .22), transparent 26%),
+                radial-gradient(circle at top right, rgba(95, 227, 255, .10), transparent 24%),
+                linear-gradient(180deg, var(--bg) 0%, #0a1020 42%, #090d18 100%);
+            color: var(--text);
+            min-height: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button,
+        input {
+            font: inherit
+        }
+
+        .container {
+            width: min(1240px, calc(100% - 32px));
+            margin: 0 auto
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            backdrop-filter: blur(18px);
+            background: rgba(7, 11, 22, .68);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .brand__logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            display: grid;
+            place-items: center;
+            color: #08101f;
+            font-weight: 900;
+            box-shadow: 0 12px 30px rgba(124, 92, 255, .35);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .nav a:hover {
+            color: #fff
+        }
+
+        .back-btn {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            padding: 11px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .hero {
+            padding: 28px 0 18px;
+            display: grid;
+            grid-template-columns: 1.15fr .85fr;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .panel {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03)),
+                linear-gradient(135deg, rgba(124, 92, 255, .14), rgba(95, 227, 255, .05));
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero__main {
+            padding: 30px
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            color: #dbe6ff;
+            font-size: 13px;
+        }
+
+        .eyebrow span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 6px rgba(53, 208, 127, .12);
+        }
+
+        h1 {
+            margin: 18px 0 12px;
+            font-size: clamp(30px, 4.8vw, 58px);
+            line-height: 1.02;
+            letter-spacing: -.04em;
+        }
+
+        .lead {
+            max-width: 62ch;
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.75;
+            font-size: 16px;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            color: #dbe6ff;
+            font-size: 13px;
+        }
+
+        .hero__side {
+            display: grid;
+            gap: 14px;
+        }
+
+        .guide-card,
+        .info-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .guide-card__top {
+            min-height: 220px;
+            background:
+                linear-gradient(180deg, rgba(7, 11, 22, .10), rgba(7, 11, 22, .82)),
+                url("https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=1200&q=80") center/cover;
+            display: flex;
+            align-items: flex-end;
+            padding: 18px;
+        }
+
+        .guide-tag {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .34);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(10px);
+            font-size: 13px;
+        }
+
+        .guide-card__body,
+        .info-card__body {
+            padding: 18px;
+        }
+
+        .guide-card__body h3,
+        .info-card__body h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .guide-card__body p,
+        .info-card__body p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 18px;
+            padding: 18px 0 30px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+        }
+
+        .card__head {
+            padding: 18px 20px 0;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card__head h2 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: -.03em;
+        }
+
+        .card__head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .card__body {
+            padding: 18px 20px 20px
+        }
+
+        .route-image {
+            height: 260px;
+            border-radius: 22px;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            margin-bottom: 18px;
+            position: relative;
+        }
+
+        .route-image::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent, rgba(9, 13, 24, .88));
+        }
+
+        .route-image__badge {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            z-index: 2;
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .34);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(10px);
+            font-size: 13px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .mini {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 14px;
+        }
+
+        .mini__label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .mini__value {
+            font-size: 15px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
+
+        .section-title {
+            margin: 0 0 12px;
+            font-size: 20px;
+            letter-spacing: -.02em;
+        }
+
+        .text {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .map-wrap {
+            margin-top: 18px;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: #0b1020;
+        }
+
+        #map {
+            width: 100%;
+            height: 520px;
+            background: #1b1b1b;
+        }
+
+        .map-caption {
+            padding: 12px 14px;
+            font-size: 13px;
+            color: var(--muted);
+            border-top: 1px solid var(--line);
+            background: rgba(255, 255, 255, .03);
+        }
+
+        .reviews {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .review {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+        }
+
+        .review__top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .review__name {
+            font-weight: 700
+        }
+
+        .review__stars {
+            color: var(--warning);
+            font-size: 14px
+        }
+
+        .review__text {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .guide-info {
+            display: grid;
+            gap: 12px;
+        }
+
+        .guide-info__row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 14px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+        }
+
+        .guide-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            display: grid;
+            place-items: center;
+            color: #08101f;
+            font-weight: 900;
+            flex: 0 0 auto;
+        }
+
+        .guide-name {
+            font-weight: 800
+        }
+
+        .guide-sub {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .stats-mini .mini {
+            text-align: center;
+        }
+
+        .other-routes {
+            display: grid;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .other-route {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .other-route:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .other-route__title {
+            font-weight: 700
+        }
+
+        .other-route__meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .other-route__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .footer {
+            padding: 18px 0 34px;
+            color: var(--muted);
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 150;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(17, 24, 47, .98);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: .25s;
+            max-width: 320px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .leaflet-control-attribution {
+            opacity: 0;
+        }
+
+        @media (max-width: 1040px) {
+
+            .hero,
+            .layout {
+                grid-template-columns: 1fr
+            }
+
+            .stats-mini {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media (max-width: 720px) {
+            .nav {
+                display: none
+            }
+
+            .topbar__inner {
+                padding: 14px 0
+            }
+
+            .hero__main {
+                padding: 24px
+            }
+
+            .card__head {
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr
+            }
+
+            #map {
+                height: 420px
+            }
+
+            h1 {
+                font-size: 34px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="container topbar__inner">
+            <a class="brand" href="./page2.html">
+                <div class="brand__logo">G</div>
+                <div>
+                    <div>Muras</div>
+                    <div style="font-size:12px;color:var(--muted);font-weight:500">страница маршрута</div>
+                </div>
+            </a>
+
+            <nav class="nav">
+                <a href="#route">Маршрут</a>
+                <a href="#mapBlock">Карта</a>
+                <a href="#reviews">Отзывы</a>
+                <a href="#guide">Гид</a>
+            </nav>
+
+            <button class="back-btn" onclick="window.location.href='./page2.html'">← Назад</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="panel">
+                <div class="hero__main" id="heroContent">
+                    <div class="eyebrow"><span></span> Полная информация о маршруте</div>
+                    <h1 id="routeTitle">Маршрут</h1>
+                    <p class="lead" id="routeLead">
+                        Подробное описание маршрута, точки привала, отзывы путешественников, данные гида и карта.
+                    </p>
+                    <div class="meta-row" id="routeChips"></div>
+                </div>
+            </div>
+
+            <div class="hero__side">
+                <div class="guide-card">
+                    <div class="guide-card__top">
+                        <div class="guide-tag" id="guideShortTag">Гид: ...</div>
+                    </div>
+                    <div class="guide-card__body">
+                        <h3 id="guideNameTop">Имя гида</h3>
+                        <p id="guideShortDesc">Краткая информация о гиде появится здесь.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card__body">
+                        <h3>Быстрая сводка</h3>
+                        <p id="routeShortSummary">
+                            Здесь будет информация о длительности, сложности, цене и других параметрах маршрута.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="layout" id="route">
+            <div class="card">
+                <div class="card__head">
+                    <div>
+                        <h2>Маршрут и карта</h2>
+                        <p>На карте показана линия пути и точки привала.</p>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="route-image" id="routeImage">
+                        <div class="route-image__badge" id="routeImageBadge">📍 Маршрут</div>
+                    </div>
+
+                    <div class="info-grid" id="infoGrid"></div>
+
+                    <h3 class="section-title">Описание маршрута</h3>
+                    <p class="text" id="routeDescription"></p>
+
+                    <div class="map-wrap" id="mapBlock">
+                        <div id="map"></div>
+                        <div class="map-caption">
+                            Точки привала отмечены маркерами, маршрут соединён линией. Карта работает на Leaflet.
+                        </div>
+                    </div>
+
+                    <h3 class="section-title" id="reviews">Отзывы</h3>
+                    <div class="reviews" id="reviewsList"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card__head">
+                    <div>
+                        <h2 id="guide">Гид маршрута</h2>
+                        <p>Создатель этого маршрута и его другие туры.</p>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="guide-info" id="guideBlock"></div>
+
+                    <h3 class="section-title" style="margin-top:18px">Другие маршруты этого гида</h3>
+                    <div class="other-routes" id="otherRoutes"></div>
+
+                    <div class="info-card" style="margin-top:18px">
+                        <div class="info-card__body">
+                            <h3>Дополнительно</h3>
+                            <p>
+                                Позже сюда можно добавить кнопку бронирования, избранное, бронирование по датам и
+                                оплату.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            © 2026 Muras — подробная страница маршрута.
+        </footer>
+    </main>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+    <script>
+        const STORAGE_KEYS = {
+            currentUser: "guideMarketCurrentUser"
+        };
+
+        const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser) || "null");
+        if (!currentUser) {
+            window.location.href = "./index.html";
+        }
+
+        const toast = document.getElementById("toast");
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+        }
+
+        const routes = [
+            {
+                id: 1,
+                title: "Горное озеро и смотровые точки",
+                city: "Каракол",
+                duration: "5 часов",
+                level: "Средний",
+                price: "1200 сом",
+                rating: "4.9",
+                guide: {
+                    name: "Айбек Т.",
+                    role: "Опытный горный гид",
+                    about: "Проводит пешие и горные маршруты, хорошо знает тропы, обзорные точки и места для привала."
+                },
+                image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80",
+                desc: "Пеший маршрут вдоль озера с панорамами, остановками и местами для отдыха.",
+                fullDesc: "Это один из самых красивых маршрутов региона: путь проходит вдоль озера, через обзорные точки и участки с мягкими подъёмами. В середине маршрута предусмотрены остановки для отдыха и фотографий. Маршрут подходит для людей со средней физической подготовкой.",
+                details: {
+                    distance: "12.4 км",
+                    duration: "5 часов",
+                    difficulty: "Средний",
+                    group: "До 10 человек",
+                    start: "08:30",
+                    language: "Русский / Кыргызский"
+                },
+                coords: [
+                    [42.4905, 78.3965],
+                    [42.4924, 78.4042],
+                    [42.4967, 78.4118],
+                    [42.5011, 78.4204],
+                    [42.5062, 78.4310]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.4905, 78.3965], text: "Точка сбора и краткий инструктаж" },
+                    { name: "Привал 1", coord: [42.4967, 78.4118], text: "Вода, отдых, фото на панораме" },
+                    { name: "Привал 2", coord: [42.5011, 78.4204], text: "Небольшой отдых перед финальным участком" },
+                    { name: "Финиш", coord: [42.5062, 78.4310], text: "Финальная точка маршрута" }
+                ],
+                reviews: [
+                    { name: "Алина", stars: "★★★★★", text: "Очень красивый маршрут, особенно понравились остановки для фото и спокойный темп." },
+                    { name: "Илья", stars: "★★★★★", text: "Гид всё объяснял чётко, маршрут безопасный и хорошо продуманный." },
+                    { name: "Милана", stars: "★★★★☆", text: "Карта на странице помогает сразу понять, как будет проходить путь." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Исторический центр и старый город",
+                city: "Ош",
+                duration: "3 часа",
+                level: "Лёгкий",
+                price: "800 сом",
+                rating: "4.8",
+                guide: {
+                    name: "Нурия К.",
+                    role: "Гид по истории и культуре",
+                    about: "Показывает старые кварталы, рассказывает об архитектуре и культурных особенностях города."
+                },
+                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
+                desc: "Прогулка по самым интересным улицам с рассказами об истории и культуре.",
+                fullDesc: "Маршрут для тех, кто любит городские прогулки и историческую атмосферу. На пути есть старые улицы, культурные точки и места для коротких остановок. Маршрут лёгкий, подходит для широкого круга гостей.",
+                details: {
+                    distance: "5.2 км",
+                    duration: "3 часа",
+                    difficulty: "Лёгкий",
+                    group: "До 15 человек",
+                    start: "10:00",
+                    language: "Русский"
+                },
+                coords: [
+                    [40.5290, 72.7900],
+                    [40.5312, 72.7962],
+                    [40.5340, 72.8040],
+                    [40.5370, 72.8111]
+                ],
+                stops: [
+                    { name: "Старт", coord: [40.5290, 72.7900], text: "Начало экскурсии" },
+                    { name: "Привал 1", coord: [40.5340, 72.8040], text: "Короткая остановка у старого квартала" },
+                    { name: "Финиш", coord: [40.5370, 72.8111], text: "Завершение маршрута" }
+                ],
+                reviews: [
+                    { name: "Руслан", stars: "★★★★★", text: "Очень интересный рассказ и приятная прогулка по старому городу." },
+                    { name: "Вика", stars: "★★★★☆", text: "Лёгкий маршрут, много полезной информации." },
+                    { name: "Артур", stars: "★★★★★", text: "Для первого знакомства с городом — идеально." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Каньон, река и пикник на природе",
+                city: "Чуйская область",
+                duration: "7 часов",
+                level: "Средний",
+                price: "1500 сом",
+                rating: "5.0",
+                guide: {
+                    name: "Руслан А.",
+                    role: "Полевой гид",
+                    about: "Проводит природные и активные маршруты, знает лучшие места для отдыха и пикника."
+                },
+                image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+                desc: "Маршрут для любителей природы с остановками у самых красивых видов.",
+                fullDesc: "Это насыщенный маршрут по природным локациям: каньон, река, видовые точки и зона для пикника. Он длиннее обычного и подходит тем, кто хочет провести целый день на природе.",
+                details: {
+                    distance: "18.6 км",
+                    duration: "7 часов",
+                    difficulty: "Средний",
+                    group: "До 8 человек",
+                    start: "07:30",
+                    language: "Русский"
+                },
+                coords: [
+                    [42.9102, 74.5735],
+                    [42.9148, 74.5812],
+                    [42.9204, 74.5920],
+                    [42.9261, 74.6055],
+                    [42.9318, 74.6188]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.9102, 74.5735], text: "Сбор группы" },
+                    { name: "Привал 1", coord: [42.9204, 74.5920], text: "У каньона" },
+                    { name: "Привал 2", coord: [42.9261, 74.6055], text: "Пикник и отдых" },
+                    { name: "Финиш", coord: [42.9318, 74.6188], text: "Финальная точка" }
+                ],
+                reviews: [
+                    { name: "Дина", stars: "★★★★★", text: "Природа потрясающая, маршрут очень грамотно построен." },
+                    { name: "Марат", stars: "★★★★★", text: "Пикник в середине маршрута был отличной идеей." },
+                    { name: "Аяна", stars: "★★★★★", text: "Одна из лучших поездок, которые я пробовала." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Городской маршрут с кафе и прогулкой",
+                city: "Бишкек",
+                duration: "2.5 часа",
+                level: "Лёгкий",
+                price: "600 сом",
+                rating: "4.7",
+                guide: {
+                    name: "Алина М.",
+                    role: "Городской гид",
+                    about: "Создаёт короткие уютные маршруты с кафе, прогулками и красивыми остановками."
+                },
+                image: "https://images.unsplash.com/photo-1441829266145-b7a1c1d1b5e0?auto=format&fit=crop&w=1200&q=80",
+                desc: "Уютный маршрут по городу с атмосферными местами, кафе и остановками.",
+                fullDesc: "Лёгкий городской маршрут для тех, кто хочет увидеть атмосферные локации за короткое время. Подходит для вечерней прогулки и знакомства с центром города.",
+                details: {
+                    distance: "4.1 км",
+                    duration: "2.5 часа",
+                    difficulty: "Лёгкий",
+                    group: "До 12 человек",
+                    start: "18:00",
+                    language: "Русский / Английский"
+                },
+                coords: [
+                    [42.8750, 74.6030],
+                    [42.8782, 74.6115],
+                    [42.8810, 74.6199],
+                    [42.8845, 74.6264]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.8750, 74.6030], text: "Сбор у площади" },
+                    { name: "Привал 1", coord: [42.8810, 74.6199], text: "Кафе и отдых" },
+                    { name: "Финиш", coord: [42.8845, 74.6264], text: "Финальная прогулка" }
+                ],
+                reviews: [
+                    { name: "Олег", stars: "★★★★★", text: "Очень приятный вечерний маршрут." },
+                    { name: "Самира", stars: "★★★★☆", text: "Немного короткий, но очень уютный." },
+                    { name: "Нина", stars: "★★★★★", text: "Идеально для короткой прогулки по городу." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Горный перевал и фотостопы",
+                city: "Иссык-Куль",
+                duration: "6 часов",
+                level: "Средний",
+                price: "1400 сом",
+                rating: "4.9",
+                guide: {
+                    name: "Эмир Ж.",
+                    role: "Горный проводник",
+                    about: "Любит маршруты по перевалам, видовым точкам и фотолокациям."
+                },
+                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+                desc: "Путешествие по горным дорогам с остановками для фото и отдыха.",
+                fullDesc: "Этот маршрут идёт через горные дороги и высокие точки с панорамным видом. Гид показывает самые удачные места для фотографий, а также планирует остановки для отдыха и перекуса.",
+                details: {
+                    distance: "15.3 км",
+                    duration: "6 часов",
+                    difficulty: "Средний",
+                    group: "До 6 человек",
+                    start: "09:00",
+                    language: "Русский"
+                },
+                coords: [
+                    [42.4330, 77.2501],
+                    [42.4385, 77.2623],
+                    [42.4449, 77.2748],
+                    [42.4510, 77.2892]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.4330, 77.2501], text: "Начало поездки" },
+                    { name: "Привал 1", coord: [42.4449, 77.2748], text: "Фотостоп" },
+                    { name: "Финиш", coord: [42.4510, 77.2892], text: "Финальная точка" }
+                ],
+                reviews: [
+                    { name: "Екатерина", stars: "★★★★★", text: "Очень красивые виды и идеально подобранные точки остановок." },
+                    { name: "Бекзат", stars: "★★★★★", text: "Гид отлично знает местность." },
+                    { name: "Тимур", stars: "★★★★☆", text: "Маршрут запомнился надолго." }
+                ]
+            },
+            {
+                id: 6,
+                title: "Закатный маршрут по набережной",
+                city: "Балыкчы",
+                duration: "2 часа",
+                level: "Лёгкий",
+                price: "500 сом",
+                rating: "4.8",
+                guide: {
+                    name: "Диана С.",
+                    role: "Прогулочный гид",
+                    about: "Создаёт спокойные маршруты у воды, особенно красивые на закате."
+                },
+                image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+                desc: "Вечерняя прогулка у воды с красивым закатом и спокойной атмосферой.",
+                fullDesc: "Лёгкий маршрут у набережной, который особенно красив на закате. Есть удобные точки для остановки, фото и отдыха. Подходит для спокойной прогулки в конце дня.",
+                details: {
+                    distance: "3.6 км",
+                    duration: "2 часа",
+                    difficulty: "Лёгкий",
+                    group: "До 20 человек",
+                    start: "19:00",
+                    language: "Русский"
+                },
+                coords: [
+                    [42.4614, 76.1912],
+                    [42.4635, 76.1968],
+                    [42.4654, 76.2025],
+                    [42.4678, 76.2093]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.4614, 76.1912], text: "Начало прогулки" },
+                    { name: "Привал 1", coord: [42.4654, 76.2025], text: "Набережная и фото" },
+                    { name: "Финиш", coord: [42.4678, 76.2093], text: "Закатная точка" }
+                ],
+                reviews: [
+                    { name: "Яна", stars: "★★★★★", text: "Очень спокойный и красивый маршрут." },
+                    { name: "Павел", stars: "★★★★☆", text: "Отлично подходит для вечерней прогулки." },
+                    { name: "Лейла", stars: "★★★★★", text: "Закат был просто невероятный." }
+                ]
+            }
+        ];
+
+        const routeId = Number(new URLSearchParams(window.location.search).get("id") || 1);
+        const route = routes.find(r => r.id === routeId) || routes[0];
+
+        document.getElementById("routeTitle").textContent = route.title;
+        document.getElementById("routeLead").textContent = route.fullDesc;
+        document.getElementById("routeImage").style.backgroundImage = `url('${route.image}')`;
+        document.getElementById("routeImageBadge").textContent = `📍 ${route.city}`;
+        document.getElementById("guideShortTag").textContent = `Гид: ${route.guide.name}`;
+        document.getElementById("guideNameTop").textContent = route.guide.name;
+        document.getElementById("guideShortDesc").textContent = route.guide.about;
+        document.getElementById("routeShortSummary").textContent = `Маршрут из города ${route.city}, длительность — ${route.details.duration}, сложность — ${route.details.difficulty}, цена — ${route.price}.`;
+        document.getElementById("routeDescription").textContent = route.fullDesc;
+
+        document.getElementById("routeChips").innerHTML = `
+      <span class="chip">📍 ${route.city}</span>
+      <span class="chip">⏱ ${route.details.duration}</span>
+      <span class="chip">⚡ ${route.details.difficulty}</span>
+      <span class="chip">💸 ${route.price}</span>
+      <span class="chip">👥 ${route.details.group}</span>
+      <span class="chip">🗣 ${route.details.language}</span>
+    `;
+
+        document.getElementById("infoGrid").innerHTML = `
+      <div class="mini"><div class="mini__label">Дистанция</div><div class="mini__value">${route.details.distance}</div></div>
+      <div class="mini"><div class="mini__label">Время старта</div><div class="mini__value">${route.details.start}</div></div>
+      <div class="mini"><div class="mini__label">Сложность</div><div class="mini__value">${route.details.difficulty}</div></div>
+      <div class="mini"><div class="mini__label">Размер группы</div><div class="mini__value">${route.details.group}</div></div>
+      <div class="mini"><div class="mini__label">Гид</div><div class="mini__value">${route.guide.name}</div></div>
+      <div class="mini"><div class="mini__label">Язык</div><div class="mini__value">${route.details.language}</div></div>
+    `;
+
+        document.getElementById("guideBlock").innerHTML = `
+      <div class="guide-info__row">
+        <div class="guide-avatar">${route.guide.name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase()}</div>
+        <div>
+          <div class="guide-name">${route.guide.name}</div>
+          <div class="guide-sub">${route.guide.role}</div>
+        </div>
+      </div>
+      <div class="info-card">
+        <div class="info-card__body">
+          <h3>О гиде</h3>
+          <p>${route.guide.about}</p>
+        </div>
+      </div>
+      <div class="stats-mini">
+        <div class="mini"><div class="mini__label">Рейтинг</div><div class="mini__value">★ ${route.rating}</div></div>
+        <div class="mini"><div class="mini__label">Город</div><div class="mini__value">${route.city}</div></div>
+        <div class="mini"><div class="mini__label">Цена</div><div class="mini__value">${route.price}</div></div>
+      </div>
+    `;
+
+        const guideRoutes = routes.filter(r => r.guide.name === route.guide.name && r.id !== route.id);
+
+        document.getElementById("otherRoutes").innerHTML = guideRoutes.length
+            ? guideRoutes.map(r => `
+          <div class="other-route" onclick="location.href='./route.html?id=${r.id}'">
+            <div>
+              <div class="other-route__title">${r.title}</div>
+              <div class="other-route__meta">${r.city} • ${r.details.duration} • ${r.price}</div>
+            </div>
+            <div class="other-route__badge">★ ${r.rating}</div>
+          </div>
+        `).join("")
+            : `
+        <div class="other-route" style="cursor:default">
+          <div>
+            <div class="other-route__title">Других маршрутов пока нет</div>
+            <div class="other-route__meta">У этого гида сейчас только один маршрут.</div>
+          </div>
+          <div class="other-route__badge">0</div>
+        </div>
+      `;
+
+        document.getElementById("reviewsList").innerHTML = route.reviews.map(r => `
+      <div class="review">
+        <div class="review__top">
+          <div class="review__name">${r.name}</div>
+          <div class="review__stars">${r.stars}</div>
+        </div>
+        <p class="review__text">${r.text}</p>
+      </div>
+    `).join("");
+
+        let map;
+        let markersCluster;
+
+        function initMap() {
+            const first = route.coords[0];
+
+            map = L.map("map", {
+                center: first,
+                zoom: 13,
+                minZoom: 3,
+                maxZoom: 18,
+                scrollWheelZoom: true,
+                dragging: true
+            });
+
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+                maxZoom: 18
+            }).addTo(map);
+
+            markersCluster = L.markerClusterGroup({
+                iconCreateFunction: (cluster) => {
+                    const count = cluster.getChildCount();
+                    return L.divIcon({
+                        html: `<div style="color:yellow;font-size:16px;font-weight:bold;">${count}</div>`,
+                        className: "custom-cluster-icon",
+                        iconSize: L.point(40, 40)
+                    });
+                }
+            });
+
+            map.addLayer(markersCluster);
+
+            const line = L.polyline(route.coords, {
+                color: "#5fe3ff",
+                weight: 5,
+                opacity: 0.95
+            }).addTo(map);
+
+            route.stops.forEach((stop) => {
+                const marker = L.marker(stop.coord).bindPopup(`
+          <b>${stop.name}</b><br>${stop.text}
+        `);
+                markersCluster.addLayer(marker);
+            });
+
+            route.stops.forEach((stop, index) => {
+                const labelIcon = L.divIcon({
+                    className: "stop-label",
+                    html: `
+            <div style="
+              background: rgba(0,0,0,.72);
+              color:#fff;
+              border:1px solid rgba(255,255,255,.16);
+              padding:8px 10px;
+              border-radius:999px;
+              font-size:12px;
+              backdrop-filter: blur(10px);
+              white-space: nowrap;
+              transform: translateY(-6px);
+            ">
+              ${index + 1}. ${stop.name}
+            </div>
+          `
+                });
+                L.marker(stop.coord, { icon: labelIcon }).addTo(map);
+            });
+
+            map.fitBounds(line.getBounds(), { padding: [30, 30] });
+        }
+
+        initMap();
+
+        document.getElementById("heroContent").insertAdjacentHTML("beforeend", `
+      <div class="meta-row" style="margin-top:18px">
+        <span class="chip">★ ${route.rating}</span>
+        <span class="chip">💸 ${route.price}</span>
+        <span class="chip">📍 ${route.city}</span>
+      </div>
+    `);
+
+        document.getElementById("routeTitle").insertAdjacentHTML("afterend", `
+      <p class="text" style="margin:0 0 10px;max-width:60ch">
+        Автор маршрута: <b>${route.guide.name}</b>
+      </p>
+    `);
+
+        showToast("Маршрут открыт успешно.");
+    </script>
+</body>
+
+</html>

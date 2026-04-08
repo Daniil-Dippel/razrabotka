@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muras — Главная после входа</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#070b16;
+      --bg2:#0c1224;
+      --card:rgba(18,26,51,.86);
+      --card2:rgba(255,255,255,.04);
+      --text:#eef2ff;
+      --muted:#a8b3d6;
+      --line:rgba(255,255,255,.10);
+      --primary:#7c5cff;
+      --primary2:#5fe3ff;
+      --success:#35d07f;
+      --warning:#ffd76a;
+      --shadow:0 28px 70px rgba(0,0,0,.34);
+      --radius:28px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124,92,255,.22), transparent 26%),
+        radial-gradient(circle at top right, rgba(95,227,255,.12), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, #0a1020 42%, #090d18 100%);
+      color:var(--text);
+      min-height:100%;
+    }
+    a{text-decoration:none;color:inherit}
+    button,input,select{font:inherit}
+    .container{width:min(1240px, calc(100% - 32px)); margin:0 auto}
+
+    .topbar{
+      position:sticky;
+      top:0;
+      z-index:50;
+      backdrop-filter: blur(18px);
+      background: rgba(7,11,22,.65);
+      border-bottom:1px solid var(--line);
+    }
+    .topbar__inner{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:16px 0;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .brand__logo{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      background: linear-gradient(135deg, var(--primary), var(--primary2));
+      display:grid;
+      place-items:center;
+      color:#08101f;
+      font-weight:900;
+      box-shadow:0 12px 30px rgba(124,92,255,.35);
+    }
+    .nav{
+      display:flex;
+      align-items:center;
+      gap:20px;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .nav a:hover{color:#fff}
+    .userbox{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px 12px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+    }
+    .avatar{
+      width:40px;height:40px;border-radius:14px;
+      background:linear-gradient(135deg, var(--primary), var(--primary2));
+      display:grid;place-items:center;
+      color:#08101f;font-weight:900;
+    }
+    .userbox__name{font-weight:700;font-size:14px;line-height:1.2}
+    .userbox__role{font-size:12px;color:var(--muted)}
+    .logout-btn{
+      border:none;
+      cursor:pointer;
+      padding:11px 14px;
+      border-radius:14px;
+      background:rgba(255,255,255,.05);
+      color:var(--text);
+      border:1px solid var(--line);
+      transition:.2s;
+    }
+    .logout-btn:hover{background:rgba(255,255,255,.08)}
+
+    .hero{
+      padding:34px 0 18px;
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:18px;
+      align-items:stretch;
+    }
+    .panel{
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03)),
+        linear-gradient(135deg, rgba(124,92,255,.14), rgba(95,227,255,.05));
+      border:1px solid var(--line);
+      border-radius:32px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .hero__main{padding:34px}
+    .eyebrow{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+      color:#dbe6ff;
+      font-size:13px;
+    }
+    .eyebrow span{
+      width:8px;height:8px;border-radius:50%;
+      background:var(--success);
+      box-shadow:0 0 0 6px rgba(53,208,127,.12);
+    }
+    h1{
+      margin:18px 0 12px;
+      font-size:clamp(32px, 4.8vw, 60px);
+      line-height:1.02;
+      letter-spacing:-.04em;
+    }
+    .lead{
+      max-width:60ch;
+      margin:0 0 22px;
+      color:var(--muted);
+      line-height:1.75;
+      font-size:16px;
+    }
+    .hero__actions{display:flex; flex-wrap:wrap; gap:12px}
+    .btn{
+      border:none;
+      cursor:pointer;
+      border-radius:16px;
+      padding:14px 18px;
+      font-weight:700;
+      transition:.2s;
+    }
+    .btn--primary{
+      background:linear-gradient(135deg, var(--primary), var(--primary2));
+      color:#08101f;
+      box-shadow:0 16px 30px rgba(124,92,255,.25);
+    }
+    .btn--primary:hover{transform:translateY(-1px)}
+    .btn--ghost{
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      border:1px solid var(--line);
+    }
+    .btn--ghost:hover{background:rgba(255,255,255,.07)}
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      padding:18px 34px 34px;
+      border-top:1px solid var(--line);
+      background:rgba(255,255,255,.02);
+    }
+    .stat{
+      background:rgba(255,255,255,.03);
+      border:1px solid var(--line);
+      border-radius:20px;
+      padding:16px;
+    }
+    .stat__num{font-size:22px;font-weight:800}
+    .stat__label{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.4}
+
+    .hero__side{
+      display:grid;
+      gap:14px;
+    }
+    .side-card{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .featured-image{
+      min-height:230px;
+      background:
+        linear-gradient(180deg, rgba(7,11,22,.12), rgba(7,11,22,.80)),
+        url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80") center/cover;
+      display:flex;
+      align-items:flex-end;
+      padding:18px;
+    }
+    .featured-tag{
+      display:inline-flex;
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(0,0,0,.34);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(10px);
+      font-size:13px;
+    }
+    .side-card__body{padding:18px}
+    .side-card__body h3{margin:0 0 8px;font-size:18px}
+    .side-card__body p{margin:0;color:var(--muted);font-size:14px;line-height:1.7}
+
+    section{padding:18px 0 30px}
+    .section-head{
+      display:flex;
+      align-items:end;
+      justify-content:space-between;
+      gap:12px;
+      margin:12px 0 18px;
+    }
+    .section-head h2{
+      margin:0;
+      font-size:28px;
+      letter-spacing:-.03em;
+    }
+    .section-head p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+      line-height:1.6;
+      max-width:58ch;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns: 1.4fr .8fr .8fr;
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .control{
+      width:100%;
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.04);
+      color:var(--text);
+      border-radius:16px;
+      padding:14px 16px;
+      outline:none;
+    }
+    .control::placeholder{color:#90a0c7}
+    .control:focus{box-shadow:0 0 0 4px rgba(95,227,255,.08);border-color:rgba(95,227,255,.45)}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+    .route-card{
+      position:relative;
+      cursor:pointer;
+      background:linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.025));
+      border:1px solid var(--line);
+      border-radius:28px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      transition:.25s;
+      min-height:100%;
+    }
+    .route-card:hover{
+      transform:translateY(-4px);
+      border-color:rgba(124,92,255,.35);
+    }
+    .route-card__img{
+      height:190px;
+      background-size:cover;
+      background-position:center;
+      position:relative;
+    }
+    .route-card__img::after{
+      content:"";
+      position:absolute; inset:0;
+      background:linear-gradient(180deg, transparent, rgba(9,13,24,.88));
+    }
+    .route-card__body{padding:18px}
+    .route-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-bottom:12px;
+    }
+    .chip{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:7px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid var(--line);
+      color:#dbe6ff;
+      font-size:12px;
+    }
+    .route-card h3{margin:0 0 10px;font-size:20px;line-height:1.2}
+    .route-card p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}
+    .route-card__footer{
+      margin-top:16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      font-size:13px;
+      color:#dfe7ff;
+    }
+    .rating{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:var(--warning);
+      font-weight:700;
+    }
+    .open-pill{
+      position:absolute;
+      top:14px;
+      right:14px;
+      z-index:2;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      background:rgba(0,0,0,.34);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter:blur(10px);
+      font-size:12px;
+    }
+
+    .reviews{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+    .review{
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:18px;
+      box-shadow:var(--shadow);
+    }
+    .review__top{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-bottom:12px;
+    }
+    .review__name{font-weight:700}
+    .review__role{font-size:13px;color:var(--muted)}
+    .review__stars{color:var(--warning);font-size:14px;margin-bottom:10px}
+    .review__text{margin:0;color:var(--muted);line-height:1.7;font-size:14px}
+
+    .tip{
+      margin-top:18px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.7;
+    }
+
+    .footer{
+      margin-top:28px;
+      padding:22px 0 34px;
+      color:var(--muted);
+      border-top:1px solid var(--line);
+      font-size:14px;
+    }
+
+    .toast{
+      position:fixed;
+      right:20px;
+      bottom:20px;
+      z-index:150;
+      padding:14px 16px;
+      border-radius:16px;
+      background:rgba(17,24,47,.98);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow:var(--shadow);
+      opacity:0;
+      transform:translateY(16px);
+      pointer-events:none;
+      transition:.25s;
+      max-width:320px;
+    }
+    .toast.show{
+      opacity:1;
+      transform:translateY(0);
+    }
+
+    .empty{
+      display:none;
+      padding:26px;
+      border-radius:24px;
+      border:1px dashed rgba(255,255,255,.16);
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      text-align:center;
+      line-height:1.7;
+    }
+
+    @media (max-width: 1040px){
+      .hero{grid-template-columns:1fr}
+      .grid,.reviews{grid-template-columns:repeat(2,1fr)}
+      .toolbar{grid-template-columns:1fr}
+    }
+    @media (max-width: 720px){
+      .nav{display:none}
+      .grid,.reviews{grid-template-columns:1fr}
+      .stats{grid-template-columns:1fr;padding:18px 24px 24px}
+      .hero__main{padding:24px}
+      .section-head{flex-direction:column;align-items:flex-start}
+      .topbar__inner{padding:14px 0}
+      h1{font-size:34px}
+      .userbox__name{max-width:14ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="./page2.html">
+        <div class="brand__logo">G</div>
+        <div>
+          <div>Muras</div>
+          <div style="font-size:12px;color:var(--muted);font-weight:500">доступ открыт</div>
+        </div>
+      </a>
+
+      <nav class="nav">
+        <a href="#routes">Маршруты</a>
+        <a href="#reviews">Отзывы</a>
+        <a href="#favorites">Подборки</a>
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div class="userbox">
+          <div class="avatar" id="avatar">U</div>
+          <div>
+            <div class="userbox__name" id="userName">Пользователь</div>
+            <div class="userbox__role">Авторизован</div>
+          </div>
+        </div>
+        <button class="logout-btn" id="logoutBtn">Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero">
+        <div class="panel">
+          <div class="hero__main">
+            <div class="eyebrow"><span></span> Добро пожаловать в личную подборку маршрутов</div>
+            <h1 id="heroTitle">Теперь доступны маршруты, подробности и переход к полным карточкам</h1>
+            <p class="lead">
+              После входа вы видите улучшенную версию главной страницы: более удобный выбор маршрутов,
+              поиск, фильтры и быстрый доступ к полной информации о каждом маршруте.
+            </p>
+            <div class="hero__actions">
+              <button class="btn btn--primary" id="goRoutesBtn">Перейти к маршрутам</button>
+              <button class="btn btn--ghost" id="goReviewsBtn">Посмотреть отзывы</button>
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="stat__num">120+</div>
+              <div class="stat__label">маршрутов от проверенных гидов</div>
+            </div>
+            <div class="stat">
+              <div class="stat__num">4.9/5</div>
+              <div class="stat__label">средняя оценка путешественников</div>
+            </div>
+            <div class="stat">
+              <div class="stat__num">1 клик</div>
+              <div class="stat__label">до страницы с полной информацией</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__side">
+          <div class="side-card">
+            <div class="featured-image">
+              <div class="featured-tag">⭐ Рекомендуем маршрут недели</div>
+            </div>
+            <div class="side-card__body">
+              <h3>Горное озеро и смотровые точки</h3>
+              <p>
+                На этой странице вы уже можете открывать маршруты без модального окна и переходить дальше
+                к подробной карточке каждого маршрута.
+              </p>
+            </div>
+          </div>
+
+          <div class="side-card" style="padding:18px">
+            <h3 style="margin:0 0 8px">Что изменилось после входа</h3>
+            <p style="margin:0;color:var(--muted);line-height:1.7;font-size:14px">
+              Карточки стали удобнее, добавлен поиск, фильтрация и персональное приветствие.
+              Сайт уже ведёт себя как полноценная платформа для путешествий.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="routes">
+        <div class="section-head">
+          <div>
+            <h2>Маршруты</h2>
+            <p>Клик по карточке ведёт на страницу маршрута. Позже туда можно добавить карту, отзывы, гида и все подробности.</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <input class="control" id="searchInput" type="search" placeholder="Поиск по маршруту, городу или гиду..." />
+          <select class="control" id="cityFilter">
+            <option value="">Все города</option>
+          </select>
+          <select class="control" id="levelFilter">
+            <option value="">Все уровни</option>
+            <option value="Лёгкий">Лёгкий</option>
+            <option value="Средний">Средний</option>
+            <option value="Сложный">Сложный</option>
+          </select>
+        </div>
+
+        <div class="grid" id="routesGrid"></div>
+        <div class="empty" id="emptyState">
+          Ничего не найдено. Попробуйте изменить поисковый запрос или фильтры.
+        </div>
+
+        <div class="tip" id="favorites">
+          Тут можно позже добавить избранное, историю просмотров и быстрые рекомендации на основе интересов пользователя.
+        </div>
+      </section>
+
+      <section id="reviews">
+        <div class="section-head">
+          <div>
+            <h2>Отзывы</h2>
+            <p>После входа пользователю приятно видеть, что платформа уже выглядит как готовый сервис.</p>
+          </div>
+        </div>
+        <div class="reviews" id="reviewsGrid"></div>
+      </section>
+
+      <footer class="footer">
+        © 2026 Muras — улучшенная главная страница для авторизованных пользователей.
+      </footer>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEYS = {
+      currentUser: "guideMarketCurrentUser",
+      users: "guideMarketUsers"
+    };
+
+    const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser) || "null");
+    if (!currentUser) {
+      window.location.href = "./index.html";
+    }
+
+    const toast = document.getElementById("toast");
+    const routesGrid = document.getElementById("routesGrid");
+    const reviewsGrid = document.getElementById("reviewsGrid");
+    const emptyState = document.getElementById("emptyState");
+
+    const searchInput = document.getElementById("searchInput");
+    const cityFilter = document.getElementById("cityFilter");
+    const levelFilter = document.getElementById("levelFilter");
+
+    const userNameEl = document.getElementById("userName");
+    const avatarEl = document.getElementById("avatar");
+    const heroTitle = document.getElementById("heroTitle");
+
+    const routes = [
+      {
+        id: 1,
+        title: "Горное озеро и смотровые точки",
+        city: "Каракол",
+        duration: "5 часов",
+        level: "Средний",
+        price: "1200 сом",
+        rating: "4.9",
+        guide: "Айбек Т.",
+        image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80",
+        desc: "Пеший маршрут вдоль озера с панорамами, остановками и местами для отдыха."
+      },
+      {
+        id: 2,
+        title: "Исторический центр и старый город",
+        city: "Ош",
+        duration: "3 часа",
+        level: "Лёгкий",
+        price: "800 сом",
+        rating: "4.8",
+        guide: "Нурия К.",
+        image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
+        desc: "Прогулка по самым интересным улицам с рассказами об истории и культуре."
+      },
+      {
+        id: 3,
+        title: "Каньон, река и пикник на природе",
+        city: "Чуйская область",
+        duration: "7 часов",
+        level: "Средний",
+        price: "1500 сом",
+        rating: "5.0",
+        guide: "Руслан А.",
+        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+        desc: "Маршрут для любителей природы с остановками у самых красивых видов."
+      },
+      {
+        id: 4,
+        title: "Городской маршрут с кафе и прогулкой",
+        city: "Бишкек",
+        duration: "2.5 часа",
+        level: "Лёгкий",
+        price: "600 сом",
+        rating: "4.7",
+        guide: "Алина М.",
+        image: "https://images.unsplash.com/photo-1441829266145-b7a1c1d1b5e0?auto=format&fit=crop&w=1200&q=80",
+        desc: "Уютный маршрут по городу с атмосферными местами, кафе и остановками."
+      },
+      {
+        id: 5,
+        title: "Горный перевал и фотостопы",
+        city: "Иссык-Куль",
+        duration: "6 часов",
+        level: "Средний",
+        price: "1400 сом",
+        rating: "4.9",
+        guide: "Эмир Ж.",
+        image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+        desc: "Путешествие по горным дорогам с остановками для фото и отдыха."
+      },
+      {
+        id: 6,
+        title: "Закатный маршрут по набережной",
+        city: "Балыкчы",
+        duration: "2 часа",
+        level: "Лёгкий",
+        price: "500 сом",
+        rating: "4.8",
+        guide: "Диана С.",
+        image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        desc: "Вечерняя прогулка у воды с красивым закатом и спокойной атмосферой."
+      }
+    ];
+
+    const reviews = [
+      {
+        name: "Алена",
+        role: "Путешественник",
+        stars: "★★★★★",
+        text: "После входа страница выглядит намного удобнее. Сразу хочется открыть подробности маршрутов."
+      },
+      {
+        name: "Максим",
+        role: "Путешественник",
+        stars: "★★★★★",
+        text: "Очень нравится, что поиск и фильтры уже готовы. Для демо-версии это выглядит убедительно."
+      },
+      {
+        name: "Дарья",
+        role: "Путешественник",
+        stars: "★★★★☆",
+        text: "Улучшенная версия страницы реально ощущается как второй шаг после регистрации."
+      }
+    ];
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function getInitials(name) {
+      return String(name || "User")
+        .trim()
+        .split(" ")
+        .slice(0, 2)
+        .map(part => part[0]?.toUpperCase() || "U")
+        .join("");
+    }
+
+    function getCities() {
+      return [...new Set(routes.map(r => r.city))];
+    }
+
+    function fillCityFilter() {
+      cityFilter.innerHTML = `
+        <option value="">Все города</option>
+        ${getCities().map(city => `<option value="${city}">${city}</option>`).join("")}
+      `;
+    }
+
+    function renderReviews() {
+      reviewsGrid.innerHTML = reviews.map(review => `
+        <article class="review">
+          <div class="review__top">
+            <div class="avatar">${review.name.slice(0,1).toUpperCase()}</div>
+            <div>
+              <div class="review__name">${review.name}</div>
+              <div class="review__role">${review.role}</div>
+            </div>
+          </div>
+          <div class="review__stars">${review.stars}</div>
+          <p class="review__text">${review.text}</p>
+        </article>
+      `).join("");
+    }
+
+    function getFilteredRoutes() {
+      const q = searchInput.value.trim().toLowerCase();
+      const city = cityFilter.value;
+      const level = levelFilter.value;
+
+      return routes.filter(route => {
+        const matchesQuery =
+          route.title.toLowerCase().includes(q) ||
+          route.city.toLowerCase().includes(q) ||
+          route.guide.toLowerCase().includes(q) ||
+          route.desc.toLowerCase().includes(q);
+
+        const matchesCity = !city || route.city === city;
+        const matchesLevel = !level || route.level === level;
+
+        return matchesQuery && matchesCity && matchesLevel;
+      });
+    }
+
+    function renderRoutes() {
+      const filtered = getFilteredRoutes();
+
+      emptyState.style.display = filtered.length ? "none" : "block";
+
+      routesGrid.innerHTML = filtered.map(route => `
+        <article class="route-card" data-id="${route.id}">
+          <div class="route-card__img" style="background-image:url('${route.image}')">
+            <div class="open-pill">Открыть маршрут →</div>
+          </div>
+          <div class="route-card__body">
+            <div class="route-meta">
+              <span class="chip">📍 ${route.city}</span>
+              <span class="chip">⏱ ${route.duration}</span>
+              <span class="chip">⚡ ${route.level}</span>
+            </div>
+            <h3>${route.title}</h3>
+            <p>${route.desc}</p>
+            <div class="route-card__footer">
+              <span>Гид: ${route.guide}</span>
+              <span class="rating">★ ${route.rating}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      document.querySelectorAll(".route-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const routeId = card.dataset.id;
+          window.location.href = `./route.html?id=${routeId}`;
+        });
+      });
+    }
+
+    function initUserUI() {
+      const name = currentUser?.name || "Пользователь";
+      userNameEl.textContent = name;
+      avatarEl.textContent = getInitials(name);
+      heroTitle.textContent = `${name}, теперь вы можете свободно просматривать маршруты и переходить к деталям`;
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEYS.currentUser);
+      showToast("Вы вышли из аккаунта.");
+      setTimeout(() => {
+        window.location.href = "./index.html";
+      }, 500);
+    });
+
+    document.getElementById("goRoutesBtn").addEventListener("click", () => {
+      document.getElementById("routes").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("goReviewsBtn").addEventListener("click", () => {
+      document.getElementById("reviews").scrollIntoView({ behavior: "smooth" });
+    });
+
+    searchInput.addEventListener("input", renderRoutes);
+    cityFilter.addEventListener("change", renderRoutes);
+    levelFilter.addEventListener("change", renderRoutes);
+
+    fillCityFilter();
+    initUserUI();
+    renderRoutes();
+    renderReviews();
+  </script>
+</body>
+</html>

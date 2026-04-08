@@ -1,0 +1,1605 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muras — Кабинет гида</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        :root {
+            --bg: #070b16;
+            --bg2: #0c1224;
+            --card: rgba(18, 26, 51, .88);
+            --card2: rgba(255, 255, 255, .04);
+            --text: #eef2ff;
+            --muted: #a8b3d6;
+            --line: rgba(255, 255, 255, .10);
+            --primary: #7c5cff;
+            --primary2: #5fe3ff;
+            --success: #35d07f;
+            --warning: #ffd76a;
+            --danger: #ff6b7a;
+            --shadow: 0 28px 70px rgba(0, 0, 0, .34);
+            --radius: 28px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(124, 92, 255, .22), transparent 26%),
+                radial-gradient(circle at top right, rgba(95, 227, 255, .10), transparent 24%),
+                linear-gradient(180deg, var(--bg) 0%, #0a1020 42%, #090d18 100%);
+            color: var(--text);
+            min-height: 100%;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit
+        }
+
+        .container {
+            width: min(1380px, calc(100% - 32px));
+            margin: 0 auto
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 60;
+            backdrop-filter: blur(18px);
+            background: rgba(7, 11, 22, .68);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .brand__logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            display: grid;
+            place-items: center;
+            color: #08101f;
+            font-weight: 900;
+            box-shadow: 0 12px 30px rgba(124, 92, 255, .35);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .nav a:hover {
+            color: #fff
+        }
+
+        .userbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            display: grid;
+            place-items: center;
+            color: #08101f;
+            font-weight: 900;
+        }
+
+        .userbox__name {
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 1.2
+        }
+
+        .userbox__role {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 16px;
+            padding: 12px 16px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-1px)
+        }
+
+        .btn--ghost {
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .btn--primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            color: #08101f;
+            box-shadow: 0 16px 30px rgba(124, 92, 255, .25);
+        }
+
+        .btn--danger {
+            background: rgba(255, 107, 122, .12);
+            color: #ffd0d6;
+            border: 1px solid rgba(255, 107, 122, .25);
+        }
+
+        .hero {
+            padding: 28px 0 18px;
+            display: grid;
+            grid-template-columns: 1.1fr .9fr;
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .panel {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03)),
+                linear-gradient(135deg, rgba(124, 92, 255, .14), rgba(95, 227, 255, .05));
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .hero__main {
+            padding: 30px
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            color: #dbe6ff;
+            font-size: 13px;
+        }
+
+        .eyebrow span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 6px rgba(53, 208, 127, .12);
+        }
+
+        h1 {
+            margin: 18px 0 12px;
+            font-size: clamp(30px, 4.8vw, 58px);
+            line-height: 1.02;
+            letter-spacing: -.04em;
+        }
+
+        .lead {
+            max-width: 68ch;
+            margin: 0 0 22px;
+            color: var(--muted);
+            line-height: 1.75;
+            font-size: 16px;
+        }
+
+        .meta-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            color: #dbe6ff;
+            font-size: 13px;
+        }
+
+        .hero__side {
+            display: grid;
+            gap: 14px;
+        }
+
+        .info-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .info-card__body {
+            padding: 18px
+        }
+
+        .info-card__body h3 {
+            margin: 0 0 8px;
+            font-size: 18px
+        }
+
+        .info-card__body p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7
+        }
+
+        .banner {
+            min-height: 230px;
+            background:
+                linear-gradient(180deg, rgba(7, 11, 22, .10), rgba(7, 11, 22, .82)),
+                url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80") center/cover;
+            display: flex;
+            align-items: flex-end;
+            padding: 18px;
+        }
+
+        .banner__tag {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .34);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(10px);
+            font-size: 13px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin: 18px 0 0;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            border: none;
+            cursor: pointer;
+            padding: 12px 16px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .05);
+            color: var(--text);
+            border: 1px solid var(--line);
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            color: #08101f;
+            border-color: transparent;
+        }
+
+        .layout {
+            padding: 18px 0 30px;
+        }
+
+        .view {
+            display: none;
+            gap: 18px;
+            grid-template-columns: 1fr 1.15fr;
+            align-items: start;
+        }
+
+        .view.active {
+            display: grid
+        }
+
+        .card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .card__head {
+            padding: 18px 20px 0;
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card__head h2 {
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: -.03em;
+        }
+
+        .card__head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .card__body {
+            padding: 18px 20px 20px
+        }
+
+        .route-list,
+        .review-list,
+        .editor-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .route-item,
+        .review-item,
+        .editor-item {
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            transition: .2s;
+        }
+
+        .route-item:hover,
+        .editor-item:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, .06);
+        }
+
+        .route-item.active {
+            border-color: rgba(95, 227, 255, .55);
+            box-shadow: 0 0 0 4px rgba(95, 227, 255, .08);
+        }
+
+        .route-item__top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .route-item__title {
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .route-item__meta {
+            margin-top: 5px;
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .route-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .icon-btn {
+            border: none;
+            cursor: pointer;
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 255, 255, .06);
+            color: #fff;
+            border: 1px solid var(--line);
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, .10)
+        }
+
+        .review-item {
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .review-item__name {
+            font-weight: 800;
+            color: var(--text);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .stars {
+            color: var(--warning)
+        }
+
+        .stats-mini {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .mini {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .mini__label {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 6px;
+        }
+
+        .mini__value {
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: .78fr 1.22fr;
+            gap: 18px;
+            align-items: start;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .field.full {
+            grid-column: 1 / -1
+        }
+
+        .field label {
+            color: #dfe7ff;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .field input,
+        .field textarea,
+        .field select {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+            color: #fff;
+            outline: none;
+            resize: none;
+        }
+
+        .field textarea {
+            min-height: 120px;
+            line-height: 1.6
+        }
+
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            border-color: rgba(95, 227, 255, .5);
+            box-shadow: 0 0 0 4px rgba(95, 227, 255, .08);
+        }
+
+        .map-tools {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 14px 0;
+        }
+
+        #map {
+            width: 100%;
+            height: 560px;
+            background: #1b1b1b;
+            border-radius: 22px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+        }
+
+        .map-caption {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .stop-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .stop-item {
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .stop-item__name {
+            font-weight: 800
+        }
+
+        .stop-item__text {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px
+        }
+
+        .stop-item button {
+            border: none;
+            cursor: pointer;
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: rgba(255, 107, 122, .12);
+            border: 1px solid rgba(255, 107, 122, .22);
+            color: #ffd0d6;
+            font-weight: 700;
+        }
+
+        .footer {
+            padding: 18px 0 34px;
+            color: var(--muted);
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+        }
+
+        .login-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 8, 16, .78);
+            backdrop-filter: blur(12px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .login-mask.show {
+            display: flex
+        }
+
+        .login-box {
+            width: min(560px, 100%);
+            background: linear-gradient(180deg, rgba(17, 24, 47, .98), rgba(9, 13, 26, .98));
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .login-box__aside {
+            padding: 28px;
+            background:
+                linear-gradient(180deg, rgba(124, 92, 255, .18), rgba(95, 227, 255, .06)),
+                url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=80") center/cover;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .login-box__body {
+            padding: 28px
+        }
+
+        .login-box__body h2 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            letter-spacing: -.03em;
+        }
+
+        .login-box__body p {
+            margin: 0 0 18px;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .login-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 250;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(17, 24, 47, .98);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: .25s;
+            max-width: 340px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .leaflet-control-attribution {
+            opacity: 0
+        }
+
+        @media (max-width: 1100px) {
+
+            .hero,
+            .view,
+            .editor-grid {
+                grid-template-columns: 1fr
+            }
+
+            .stats-mini {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media (max-width: 720px) {
+            .nav {
+                display: none
+            }
+
+            .topbar__inner {
+                padding: 14px 0
+            }
+
+            .hero__main {
+                padding: 24px
+            }
+
+            .card__head {
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr
+            }
+
+            #map {
+                height: 420px
+            }
+
+            h1 {
+                font-size: 34px
+            }
+
+            .userbox__name {
+                max-width: 14ch;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="container topbar__inner">
+            <a class="brand" href="./page2.html">
+                <div class="brand__logo">G</div>
+                <div>
+                    <div>Muras</div>
+                    <div style="font-size:12px;color:var(--muted);font-weight:500">кабинет гида</div>
+                </div>
+            </a>
+
+            <nav class="nav">
+                <a href="#dashboardView">Маршруты</a>
+                <a href="#dashboardView">Отзывы</a>
+                <a href="#editorView">Редактор</a>
+            </nav>
+
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                <div class="userbox">
+                    <div class="avatar" id="avatar">G</div>
+                    <div>
+                        <div class="userbox__name" id="guideNameTop">Гид</div>
+                        <div class="userbox__role">Доступ администратора</div>
+                    </div>
+                </div>
+                <button class="btn btn--ghost" id="logoutBtn">Выйти</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <div class="panel">
+                <div class="hero__main">
+                    <div class="eyebrow"><span></span> Личный кабинет гида</div>
+                    <h1 id="pageTitle">Панель управления маршрутами, отзывами и картой</h1>
+                    <p class="lead">
+                        Здесь гид видит все свои маршруты, может переключаться между ними, читать отзывы по конкретному
+                        маршруту,
+                        а в режиме редактирования строить новый путь по карте, добавлять точки привала, менять описание,
+                        цену и изображения.
+                    </p>
+                    <div class="meta-row">
+                        <span class="chip">🗺 Leaflet карта</span>
+                        <span class="chip">✏ Редактирование маршрута</span>
+                        <span class="chip">💬 Отзывы по маршруту</span>
+                        <span class="chip">➕ Новый маршрут</span>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab active" id="tabDashboard">Обычная страница</button>
+                        <button class="tab" id="tabEditor">Редактор маршрутов</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="hero__side">
+                <div class="info-card">
+                    <div class="banner">
+                        <div class="banner__tag" id="guideBadge">Гид: ...</div>
+                    </div>
+                    <div class="info-card__body">
+                        <h3 id="guideTitle">Имя гида</h3>
+                        <p id="guideAbout">Описание гида появится после входа.</p>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <div class="info-card__body">
+                        <h3>Как работает кабинет</h3>
+                        <p>
+                            На обычной странице выбирайте маршрут — слева будут показываться именно его отзывы.
+                            В редакторе можно перестроить маршрут кликом по карте и сохранять изменения в localStorage.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="layout">
+            <div class="view active" id="dashboardView">
+                <div class="card">
+                    <div class="card__head">
+                        <div>
+                            <h2>Отзывы</h2>
+                            <p id="reviewsCaption">Выберите маршрут справа, чтобы увидеть его отзывы.</p>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="review-list" id="reviewList"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__head">
+                        <div>
+                            <h2>Мои маршруты</h2>
+                            <p>Нажмите на маршрут, чтобы посмотреть отзывы именно по нему. Иконка справа открывает
+                                редактирование.</p>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="route-list" id="routeList"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="view" id="editorView" style="display:none">
+                <div class="card">
+                    <div class="card__head">
+                        <div>
+                            <h2>Список маршрутов</h2>
+                            <p>Выберите маршрут для редактирования или создайте новый.</p>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="map-tools">
+                            <button class="btn btn--primary" id="newRouteBtn">+ Новый маршрут</button>
+                            <button class="btn btn--ghost" id="saveBtn">Сохранить</button>
+                            <button class="btn btn--danger" id="clearPointsBtn">Очистить точки карты</button>
+                        </div>
+                        <div class="editor-list" id="editorRouteList"></div>
+
+                        <div class="stats-mini" style="margin-top:14px">
+                            <div class="mini">
+                                <div class="mini__label">Режим</div>
+                                <div class="mini__value">Редактирование</div>
+                            </div>
+                            <div class="mini">
+                                <div class="mini__label">Точки</div>
+                                <div class="mini__value" id="pointsCount">0</div>
+                            </div>
+                            <div class="mini">
+                                <div class="mini__label">Статус</div>
+                                <div class="mini__value" id="saveStatus">Черновик</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card__head">
+                        <div>
+                            <h2>Редактор маршрута</h2>
+                            <p>Кликните по карте, чтобы добавить точки маршрута. Старайтесь ставить точки привалов там,
+                                где нужен отдых или достопримечательность.</p>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-grid">
+                            <div class="field full">
+                                <label for="routeTitleInput">Название маршрута</label>
+                                <input id="routeTitleInput" placeholder="Например: Горный маршрут к озеру" />
+                            </div>
+                            <div class="field">
+                                <label for="cityInput">Город / регион</label>
+                                <input id="cityInput" placeholder="Бишкек, Каракол..." />
+                            </div>
+                            <div class="field">
+                                <label for="durationInput">Длительность</label>
+                                <input id="durationInput" placeholder="5 часов" />
+                            </div>
+                            <div class="field">
+                                <label for="priceInput">Цена</label>
+                                <input id="priceInput" placeholder="1200 сом" />
+                            </div>
+                            <div class="field">
+                                <label for="difficultyInput">Сложность</label>
+                                <select id="difficultyInput">
+                                    <option>Лёгкий</option>
+                                    <option>Средний</option>
+                                    <option>Сложный</option>
+                                </select>
+                            </div>
+                            <div class="field full">
+                                <label for="imageInput">Ссылка на картинку</label>
+                                <input id="imageInput" placeholder="https://..." />
+                            </div>
+                            <div class="field full">
+                                <label for="descInput">Описание маршрута</label>
+                                <textarea id="descInput"
+                                    placeholder="Подробно опишите маршрут, остановки, привалы, достопримечательности..."></textarea>
+                            </div>
+                        </div>
+
+                        <div class="map-tools">
+                            <button class="btn btn--ghost" id="addStopBtn">Добавить точку привала вручную</button>
+                            <button class="btn btn--ghost" id="centerBtn">Центрировать карту</button>
+                        </div>
+
+                        <div id="map"></div>
+                        <div class="map-caption">
+                            Карта использует Leaflet. Для построения маршрута просто кликайте по карте. Маркер можно
+                            удалить кнопкой рядом с точкой в списке снизу.
+                        </div>
+
+                        <h3 class="section-title" style="margin:18px 0 12px">Точки маршрута</h3>
+                        <div class="stop-list" id="stopList"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            © 2026 Muras — личный кабинет гида.
+        </footer>
+    </main>
+
+    <div class="login-mask" id="loginMask">
+        <div class="login-box">
+            <div class="login-box__aside">
+                <div class="eyebrow"
+                    style="background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.12);color:#fff; width:fit-content">
+                    <span></span> Доступ только для гида
+                </div>
+            </div>
+            <div class="login-box__body">
+                <h2>Вход в кабинет гида</h2>
+                <p>
+                    Для демо-версии используется отдельный логин и пароль, которые выдает админ гиду.
+                    Данные сохраняются в localStorage.
+                </p>
+
+                <form id="guideLoginForm" class="login-grid">
+                    <div class="field">
+                        <label for="loginUser">Логин</label>
+                        <input id="loginUser" placeholder="guide_demo" required />
+                    </div>
+                    <div class="field">
+                        <label for="loginPass">Пароль</label>
+                        <input id="loginPass" type="password" placeholder="••••••••" required />
+                    </div>
+                    <button class="btn btn--primary" type="submit">Войти в кабинет</button>
+                    <div class="info-card">
+                        <div class="info-card__body">
+                            <h3>Демо-доступ</h3>
+                            <p>
+                                Логин: <b>guide_demo</b><br>
+                                Пароль: <b>guide1234</b>
+                            </p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const STORAGE_KEYS = {
+            guideSession: "guideMarketGuideSession",
+            guideRoutes: "guideMarketGuideRoutes",
+            selectedRouteId: "guideMarketSelectedRouteId"
+        };
+
+        const GUIDE_CREDENTIALS = {
+            login: "guide_demo",
+            password: "guide1234",
+            name: "Айбек Т.",
+            role: "guide",
+            title: "Опытный горный гид",
+            about: "Проводит горные и природные маршруты, строит тропы и отмечает точки привала, водопады и смотровые места."
+        };
+
+        const SAMPLE_ROUTES = [
+            {
+                id: 1,
+                title: "Горное озеро и смотровые точки",
+                city: "Каракол",
+                duration: "5 часов",
+                price: "1200 сом",
+                level: "Средний",
+                image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80",
+                desc: "Пеший маршрут вдоль озера с панорамами, остановками и местами для отдыха.",
+                coords: [
+                    [42.4905, 78.3965],
+                    [42.4924, 78.4042],
+                    [42.4967, 78.4118],
+                    [42.5011, 78.4204],
+                    [42.5062, 78.4310]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.4905, 78.3965], text: "Точка сбора и инструктаж" },
+                    { name: "Привал 1", coord: [42.4967, 78.4118], text: "Фото и отдых" },
+                    { name: "Привал 2", coord: [42.5011, 78.4204], text: "Вода и перекус" },
+                    { name: "Финиш", coord: [42.5062, 78.4310], text: "Конец маршрута" }
+                ],
+                reviews: [
+                    { name: "Алина", stars: 5, text: "Очень красивый маршрут, всё было отлично организовано." },
+                    { name: "Илья", stars: 5, text: "Гид хорошо знает местность и безопасно ведёт группу." },
+                    { name: "Милана", stars: 4, text: "Понравились остановки и виды по пути." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Каньон, река и пикник на природе",
+                city: "Чуйская область",
+                duration: "7 часов",
+                price: "1500 сом",
+                level: "Средний",
+                image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+                desc: "Насыщенный природный маршрут с остановками у каньона, у реки и на пикник.",
+                coords: [
+                    [42.9102, 74.5735],
+                    [42.9148, 74.5812],
+                    [42.9204, 74.5920],
+                    [42.9261, 74.6055],
+                    [42.9318, 74.6188]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.9102, 74.5735], text: "Сбор группы" },
+                    { name: "Привал 1", coord: [42.9204, 74.5920], text: "Каньон и обзорная точка" },
+                    { name: "Привал 2", coord: [42.9261, 74.6055], text: "Пикник" },
+                    { name: "Финиш", coord: [42.9318, 74.6188], text: "Возвращение" }
+                ],
+                reviews: [
+                    { name: "Дина", stars: 5, text: "Потрясающий маршрут и отличная организация." },
+                    { name: "Марат", stars: 5, text: "Лучший вариант для природы и фото." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Горный перевал и фотостопы",
+                city: "Иссык-Куль",
+                duration: "6 часов",
+                price: "1400 сом",
+                level: "Средний",
+                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+                desc: "Дорога по перевалу с красивыми обзорными точками и остановками для фото.",
+                coords: [
+                    [42.4330, 77.2501],
+                    [42.4385, 77.2623],
+                    [42.4449, 77.2748],
+                    [42.4510, 77.2892]
+                ],
+                stops: [
+                    { name: "Старт", coord: [42.4330, 77.2501], text: "Начало поездки" },
+                    { name: "Привал 1", coord: [42.4449, 77.2748], text: "Фотостоп" },
+                    { name: "Финиш", coord: [42.4510, 77.2892], text: "Конец пути" }
+                ],
+                reviews: [
+                    { name: "Екатерина", stars: 5, text: "Виды невероятные, маршрут построен очень грамотно." }
+                ]
+            }
+        ];
+
+        const toast = document.getElementById("toast");
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+        }
+
+        function saveSession(session) {
+            localStorage.setItem(STORAGE_KEYS.guideSession, JSON.stringify(session));
+        }
+
+        function getSession() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.guideSession) || "null");
+        }
+
+        function saveRoutes(routes) {
+            localStorage.setItem(STORAGE_KEYS.guideRoutes, JSON.stringify(routes));
+        }
+
+        function getRoutes() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.guideRoutes) || "null") || SAMPLE_ROUTES;
+        }
+
+        function getInitials(name) {
+            return String(name || "G")
+                .trim()
+                .split(" ")
+                .slice(0, 2)
+                .map(part => part[0]?.toUpperCase() || "G")
+                .join("");
+        }
+
+        const loginMask = document.getElementById("loginMask");
+        const guideLoginForm = document.getElementById("guideLoginForm");
+
+        const tabDashboard = document.getElementById("tabDashboard");
+        const tabEditor = document.getElementById("tabEditor");
+        const dashboardView = document.getElementById("dashboardView");
+        const editorView = document.getElementById("editorView");
+
+        const routeList = document.getElementById("routeList");
+        const reviewList = document.getElementById("reviewList");
+        const reviewsCaption = document.getElementById("reviewsCaption");
+        const editorRouteList = document.getElementById("editorRouteList");
+
+        const guideNameTop = document.getElementById("guideNameTop");
+        const guideTitle = document.getElementById("guideTitle");
+        const guideAbout = document.getElementById("guideAbout");
+        const guideBadge = document.getElementById("guideBadge");
+        const avatar = document.getElementById("avatar");
+
+        const routeTitleInput = document.getElementById("routeTitleInput");
+        const cityInput = document.getElementById("cityInput");
+        const durationInput = document.getElementById("durationInput");
+        const priceInput = document.getElementById("priceInput");
+        const difficultyInput = document.getElementById("difficultyInput");
+        const imageInput = document.getElementById("imageInput");
+        const descInput = document.getElementById("descInput");
+
+        const stopList = document.getElementById("stopList");
+        const pointsCount = document.getElementById("pointsCount");
+        const saveStatus = document.getElementById("saveStatus");
+
+        let map;
+        let routeLayer;
+        let markerLayer;
+        let currentSession = getSession();
+        let routes = getRoutes();
+        let activeRouteId = Number(localStorage.getItem(STORAGE_KEYS.selectedRouteId) || routes[0].id);
+        let drawingPoints = [];
+        let drawingStops = [];
+        let editingRouteIndex = routes.findIndex(r => r.id === activeRouteId);
+        let isNewRoute = false;
+
+        function ensureAuth() {
+            if (!currentSession || currentSession.role !== "guide") {
+                loginMask.classList.add("show");
+            } else {
+                loginMask.classList.remove("show");
+                applySessionUI();
+            }
+        }
+
+        function applySessionUI() {
+            guideNameTop.textContent = currentSession.name;
+            guideTitle.textContent = currentSession.title;
+            guideAbout.textContent = currentSession.about;
+            guideBadge.textContent = `Гид: ${currentSession.name}`;
+            avatar.textContent = getInitials(currentSession.name);
+            document.getElementById("pageTitle").textContent = `${currentSession.name}, ваш кабинет гида открыт`;
+            renderAll();
+        }
+
+        function setActiveTab(name) {
+            const dashboard = name === "dashboard";
+            tabDashboard.classList.toggle("active", dashboard);
+            tabEditor.classList.toggle("active", !dashboard);
+            dashboardView.classList.toggle("active", dashboard);
+            editorView.classList.toggle("active", !dashboard);
+
+            dashboardView.style.display = dashboard ? "grid" : "none";
+            editorView.style.display = dashboard ? "none" : "grid";
+
+            if (!dashboard && map) {
+                setTimeout(() => map.invalidateSize(), 50);
+            }
+        }
+
+        function stars(n) {
+            return "★★★★★".slice(0, n) + "☆☆☆☆☆".slice(0, 5 - n);
+        }
+
+        function getRouteById(id) {
+            return routes.find(r => r.id === id) || routes[0];
+        }
+
+        function setCurrentRoute(id) {
+            activeRouteId = id;
+            localStorage.setItem(STORAGE_KEYS.selectedRouteId, String(id));
+            editingRouteIndex = routes.findIndex(r => r.id === id);
+            if (editingRouteIndex < 0) editingRouteIndex = 0;
+            renderDashboard();
+            loadRouteToEditor(routes[editingRouteIndex]);
+        }
+
+        function renderDashboard() {
+            const activeRoute = getRouteById(activeRouteId);
+
+            routeList.innerHTML = routes.map(route => `
+        <div class="route-item ${route.id === activeRoute.id ? "active" : ""}" data-id="${route.id}">
+          <div class="route-item__top">
+            <div>
+              <div class="route-item__title">${route.title}</div>
+              <div class="route-item__meta">
+                ${route.city} • ${route.duration} • ${route.price}<br>
+                Сложность: ${route.level}
+              </div>
+            </div>
+            <button class="icon-btn edit-route-btn" title="Редактировать маршрут" data-edit="${route.id}">✎</button>
+          </div>
+          <div class="route-actions">
+            <span class="chip">★ ${route.reviews.length}</span>
+            <span class="chip">📍 ${route.stops.length} точек</span>
+          </div>
+        </div>
+      `).join("");
+
+            routeList.querySelectorAll(".route-item").forEach(item => {
+                item.addEventListener("click", (e) => {
+                    if (e.target.closest(".edit-route-btn")) return;
+                    const id = Number(item.dataset.id);
+                    activeRouteId = id;
+                    localStorage.setItem(STORAGE_KEYS.selectedRouteId, String(id));
+                    renderDashboard();
+                });
+            });
+
+            routeList.querySelectorAll(".edit-route-btn").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.dataset.edit);
+                    openEditor(id);
+                });
+            });
+
+            reviewList.innerHTML = activeRoute.reviews.map(r => `
+        <div class="review-item">
+          <div class="review-item__name">
+            <span>${r.name}</span>
+            <span class="stars">${stars(r.stars)}</span>
+          </div>
+          <div>${r.text}</div>
+        </div>
+      `).join("");
+
+            reviewsCaption.textContent = `Показаны отзывы для: ${activeRoute.title}`;
+
+            editorRouteList.innerHTML = routes.map(route => `
+        <div class="editor-item" data-edit-id="${route.id}">
+          <div class="route-item__top">
+            <div>
+              <div class="route-item__title">${route.title}</div>
+              <div class="route-item__meta">${route.city} • ${route.duration} • ${route.price}</div>
+            </div>
+            <button class="icon-btn" data-load="${route.id}" title="Открыть">›</button>
+          </div>
+        </div>
+      `).join("");
+
+            editorRouteList.querySelectorAll("[data-load]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const id = Number(btn.dataset.load);
+                    openEditor(id);
+                });
+            });
+        }
+
+        function clearMapLayers() {
+            if (routeLayer) {
+                routeLayer.remove();
+                routeLayer = null;
+            }
+            if (markerLayer) {
+                markerLayer.clearLayers();
+            }
+        }
+
+        function updateStopList() {
+            pointsCount.textContent = String(drawingStops.length);
+            stopList.innerHTML = drawingStops.length
+                ? drawingStops.map((stop, index) => `
+            <div class="stop-item">
+              <div>
+                <div class="stop-item__name">${index + 1}. ${stop.name || `Точка ${index + 1}`}</div>
+                <div class="stop-item__text">${stop.text || "Точка маршрута"}</div>
+                <div class="stop-item__text">Координаты: ${stop.coord[0].toFixed(5)}, ${stop.coord[1].toFixed(5)}</div>
+              </div>
+              <button data-remove-stop="${index}">Удалить</button>
+            </div>
+          `).join("")
+                : `<div class="review-item">Пока нет точек. Кликните по карте, чтобы добавить путь.</div>`;
+
+            stopList.querySelectorAll("[data-remove-stop]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const index = Number(btn.dataset.removeStop);
+                    drawingStops.splice(index, 1);
+                    drawingPoints.splice(index, 1);
+                    redrawMap();
+                    updateStopList();
+                    saveStatus.textContent = "Есть несохранённые изменения";
+                });
+            });
+        }
+
+        function redrawMap() {
+            clearMapLayers();
+
+            routeLayer = L.polyline(drawingPoints, {
+                color: "#5fe3ff",
+                weight: 5,
+                opacity: 0.95
+            }).addTo(map);
+
+            markerLayer = L.layerGroup().addTo(map);
+
+            drawingStops.forEach((stop, index) => {
+                const marker = L.marker(stop.coord).addTo(markerLayer).bindPopup(`
+          <b>${stop.name}</b><br>${stop.text || ""}
+        `);
+                marker.bindTooltip(`${index + 1}. ${stop.name}`, {
+                    permanent: true,
+                    direction: "top",
+                    offset: [0, -10],
+                    opacity: 0.95
+                });
+            });
+
+            if (drawingPoints.length > 1) {
+                map.fitBounds(routeLayer.getBounds(), { padding: [30, 30] });
+            } else if (drawingPoints.length === 1) {
+                map.setView(drawingPoints[0], 13);
+            }
+        }
+
+        function loadRouteToEditor(route) {
+            routeTitleInput.value = route.title || "";
+            cityInput.value = route.city || "";
+            durationInput.value = route.duration || "";
+            priceInput.value = route.price || "";
+            difficultyInput.value = route.level || "Средний";
+            imageInput.value = route.image || "";
+            descInput.value = route.desc || "";
+
+            drawingPoints = route.coords ? route.coords.map(p => [...p]) : [];
+            drawingStops = route.stops ? route.stops.map(s => ({
+                name: s.name,
+                text: s.text,
+                coord: [...s.coord]
+            })) : [];
+
+            saveStatus.textContent = isNewRoute ? "Новый маршрут" : "Загружен маршрут";
+            updateStopList();
+            redrawMap();
+        }
+
+        function openEditor(id) {
+            isNewRoute = false;
+            activeRouteId = id;
+            localStorage.setItem(STORAGE_KEYS.selectedRouteId, String(id));
+            editingRouteIndex = routes.findIndex(r => r.id === id);
+            if (editingRouteIndex < 0) editingRouteIndex = 0;
+            setActiveTab("editor");
+            renderDashboard();
+            loadRouteToEditor(routes[editingRouteIndex]);
+            showToast("Маршрут открыт в редакторе.");
+        }
+
+        function newRoute() {
+            isNewRoute = true;
+            activeRouteId = Date.now();
+            editingRouteIndex = -1;
+            setActiveTab("editor");
+
+            const center = map ? map.getCenter() : { lat: 42.87, lng: 74.60 };
+            routeTitleInput.value = "";
+            cityInput.value = "";
+            durationInput.value = "";
+            priceInput.value = "";
+            difficultyInput.value = "Средний";
+            imageInput.value = "";
+            descInput.value = "";
+
+            drawingPoints = [
+                [center.lat, center.lng]
+            ];
+            drawingStops = [
+                { name: "Старт", text: "Стартовая точка маршрута", coord: [center.lat, center.lng] }
+            ];
+
+            updateStopList();
+            redrawMap();
+            saveStatus.textContent = "Новый маршрут";
+            showToast("Создан новый маршрут. Кликайте по карте для построения пути.");
+        }
+
+        function saveCurrentRoute() {
+            const title = routeTitleInput.value.trim();
+            if (!title) {
+                showToast("Введите название маршрута.");
+                return;
+            }
+            if (!drawingPoints.length) {
+                showToast("Добавьте хотя бы одну точку на карте.");
+                return;
+            }
+
+            const routeData = {
+                id: isNewRoute || editingRouteIndex === -1 ? Date.now() : routes[editingRouteIndex].id,
+                title,
+                city: cityInput.value.trim(),
+                duration: durationInput.value.trim(),
+                price: priceInput.value.trim(),
+                level: difficultyInput.value,
+                image: imageInput.value.trim() || "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+                desc: descInput.value.trim(),
+                coords: drawingPoints.map(p => [...p]),
+                stops: drawingStops.map((s, index) => ({
+                    name: s.name || `Точка ${index + 1}`,
+                    text: s.text || "",
+                    coord: [...s.coord]
+                })),
+                reviews: isNewRoute || editingRouteIndex === -1
+                    ? []
+                    : (routes[editingRouteIndex].reviews || [])
+            };
+
+            if (isNewRoute || editingRouteIndex === -1) {
+                routeData.reviews = [];
+                routes.unshift(routeData);
+                editingRouteIndex = 0;
+                isNewRoute = false;
+            } else {
+                routes[editingRouteIndex] = routeData;
+            }
+
+            saveRoutes(routes);
+            activeRouteId = routeData.id;
+            localStorage.setItem(STORAGE_KEYS.selectedRouteId, String(routeData.id));
+            saveStatus.textContent = "Сохранено";
+            renderAll();
+            showToast("Маршрут сохранён.");
+        }
+
+        function addManualStop() {
+            const name = prompt("Название точки:");
+            if (name === null) return;
+            const text = prompt("Описание точки:");
+            if (text === null) return;
+
+            const center = map.getCenter();
+            const coord = [center.lat, center.lng];
+
+            drawingPoints.push(coord);
+            drawingStops.push({ name: name.trim() || "Точка", text: text.trim() || "", coord });
+            redrawMap();
+            updateStopList();
+            saveStatus.textContent = "Есть несохранённые изменения";
+        }
+
+        function initMap() {
+            map = L.map("map", {
+                center: [42.87, 74.60],
+                zoom: 12,
+                minZoom: 3,
+                maxZoom: 18,
+                scrollWheelZoom: true,
+                dragging: true
+            });
+
+            L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+                maxZoom: 18
+            }).addTo(map);
+
+            markerLayer = L.layerGroup().addTo(map);
+
+            map.on("click", (e) => {
+                const coord = [e.latlng.lat, e.latlng.lng];
+                const stopIndex = drawingStops.length + 1;
+
+                drawingPoints.push(coord);
+                drawingStops.push({
+                    name: stopIndex === 1 ? "Старт" : `Привал ${stopIndex - 1}`,
+                    text: stopIndex === 1 ? "Стартовая точка маршрута" : "Остановка по пути",
+                    coord
+                });
+
+                redrawMap();
+                updateStopList();
+                saveStatus.textContent = "Есть несохранённые изменения";
+            });
+        }
+
+        function renderAll() {
+            routes = getRoutes();
+            if (!routes.length) routes = SAMPLE_ROUTES.slice();
+
+            if (!activeRouteId || !routes.some(r => r.id === activeRouteId)) {
+                activeRouteId = routes[0].id;
+            }
+
+            renderDashboard();
+            const currentRoute = getRouteById(activeRouteId);
+            if (currentRoute) {
+                loadRouteToEditor(currentRoute);
+            }
+        }
+
+        guideLoginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const login = document.getElementById("loginUser").value.trim();
+            const pass = document.getElementById("loginPass").value.trim();
+
+            if (login === GUIDE_CREDENTIALS.login && pass === GUIDE_CREDENTIALS.password) {
+                currentSession = {
+                    login,
+                    role: GUIDE_CREDENTIALS.role,
+                    name: GUIDE_CREDENTIALS.name,
+                    title: GUIDE_CREDENTIALS.title,
+                    about: GUIDE_CREDENTIALS.about
+                };
+                saveSession(currentSession);
+                loginMask.classList.remove("show");
+                applySessionUI();
+                showToast("Вход в кабинет гида выполнен.");
+            } else {
+                showToast("Неверный логин или пароль.");
+            }
+        });
+
+        tabDashboard.addEventListener("click", () => setActiveTab("dashboard"));
+        tabEditor.addEventListener("click", () => setActiveTab("editor"));
+
+        document.getElementById("newRouteBtn").addEventListener("click", newRoute);
+        document.getElementById("saveBtn").addEventListener("click", saveCurrentRoute);
+        document.getElementById("addStopBtn").addEventListener("click", addManualStop);
+        document.getElementById("clearPointsBtn").addEventListener("click", () => {
+            drawingPoints = [];
+            drawingStops = [];
+            updateStopList();
+            redrawMap();
+            saveStatus.textContent = "Точки очищены";
+            showToast("Точки карты очищены.");
+        });
+
+        document.getElementById("centerBtn").addEventListener("click", () => {
+            map.setView([42.87, 74.60], 12);
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            localStorage.removeItem(STORAGE_KEYS.guideSession);
+            showToast("Вы вышли из кабинета.");
+            setTimeout(() => {
+                window.location.href = "./index.html";
+            }, 500);
+        });
+
+        ensureAuth();
+        initMap();
+
+        window.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && loginMask.classList.contains("show")) {
+                showToast("Сначала войдите в кабинет.");
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (map) setTimeout(() => map.invalidateSize(), 100);
+        });
+
+        if (currentSession && currentSession.role === "guide") {
+            applySessionUI();
+        }
+    </script>
+</body>
+
+</html>

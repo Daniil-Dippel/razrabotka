@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Muras — Маркетплейс гидов</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --bg2: #0f1730;
+            --card: #121a33cc;
+            --card2: #0f1530;
+            --text: #eef2ff;
+            --muted: #a8b3d6;
+            --line: rgba(255, 255, 255, .09);
+            --primary: #7c5cff;
+            --primary2: #5fe3ff;
+            --success: #35d07f;
+            --danger: #ff6b7a;
+            --shadow: 0 30px 80px rgba(0, 0, 0, .35);
+            --radius: 24px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(124, 92, 255, .22), transparent 28%),
+                radial-gradient(circle at top right, rgba(95, 227, 255, .12), transparent 26%),
+                linear-gradient(180deg, #070b16 0%, #0b1020 45%, #090d18 100%);
+            color: var(--text);
+            min-height: 100%
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit
+        }
+
+        button,
+        input {
+            font: inherit
+        }
+
+        .container {
+            width: min(1200px, calc(100% - 32px));
+            margin: 0 auto
+        }
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            backdrop-filter: blur(18px);
+            background: rgba(7, 11, 22, .58);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar__inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .brand__logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            display: grid;
+            place-items: center;
+            box-shadow: 0 12px 30px rgba(124, 92, 255, .35);
+            color: #08101f;
+            font-weight: 900;
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .nav a {
+            transition: .2s
+        }
+
+        .nav a:hover {
+            color: #fff
+        }
+
+        .auth-btn {
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            padding: 12px 16px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: .2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .auth-btn:hover {
+            transform: translateY(-1px);
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .auth-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--danger);
+            box-shadow: 0 0 0 6px rgba(255, 107, 122, .12);
+        }
+
+        .hero {
+            padding: 54px 0 28px;
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .hero__panel {
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .03)),
+                linear-gradient(135deg, rgba(124, 92, 255, .12), rgba(95, 227, 255, .06));
+            border: 1px solid var(--line);
+            border-radius: 32px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero__main {
+            padding: 34px
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            color: #dbe6ff;
+            font-size: 13px;
+            border: 1px solid var(--line);
+        }
+
+        .eyebrow span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 6px rgba(53, 208, 127, .12);
+        }
+
+        h1 {
+            margin: 18px 0 14px;
+            font-size: clamp(34px, 5vw, 62px);
+            line-height: 1.02;
+            letter-spacing: -.04em;
+        }
+
+        .lead {
+            max-width: 56ch;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+            margin: 0 0 24px;
+        }
+
+        .hero__actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px
+        }
+
+        .btn {
+            border: none;
+            cursor: pointer;
+            border-radius: 16px;
+            padding: 14px 18px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn--primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            color: #08101f;
+            box-shadow: 0 16px 30px rgba(124, 92, 255, .25);
+        }
+
+        .btn--primary:hover {
+            transform: translateY(-1px)
+        }
+
+        .btn--ghost {
+            background: rgba(255, 255, 255, .04);
+            color: var(--text);
+            border: 1px solid var(--line);
+        }
+
+        .btn--ghost:hover {
+            background: rgba(255, 255, 255, .07)
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            padding: 18px 34px 34px;
+            border-top: 1px solid var(--line);
+            background: rgba(255, 255, 255, .02);
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, .03);
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            padding: 16px;
+        }
+
+        .stat__num {
+            font-size: 22px;
+            font-weight: 800
+        }
+
+        .stat__label {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.4
+        }
+
+        .hero__side {
+            display: grid;
+            gap: 14px;
+        }
+
+        .mini-card {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .mini-card h3 {
+            margin: 0 0 8px;
+            font-size: 18px
+        }
+
+        .mini-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6
+        }
+
+        .mini-banner {
+            min-height: 240px;
+            background:
+                linear-gradient(180deg, rgba(7, 11, 22, .1), rgba(7, 11, 22, .78)),
+                url('https://images.unsplash.com/photo-1502982720700-bfff97f2ecac?auto=format&fit=crop&w=1200&q=80') center/cover;
+            border-radius: 28px;
+            border: 1px solid var(--line);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-end;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .mini-banner__tag {
+            display: inline-flex;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .35);
+            border: 1px solid rgba(255, 255, 255, .12);
+            color: #fff;
+            font-size: 13px;
+            backdrop-filter: blur(10px);
+        }
+
+        section {
+            padding: 18px 0 30px
+        }
+
+        .section-head {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 14px 0 18px;
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: -.03em;
+        }
+
+        .section-head p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+            max-width: 56ch;
+            line-height: 1.6
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .route-card {
+            background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(255, 255, 255, .025));
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: .25s;
+            position: relative;
+            min-height: 100%;
+        }
+
+        .route-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(124, 92, 255, .35)
+        }
+
+        .route-card__img {
+            height: 185px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .route-card__img::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent, rgba(9, 13, 24, .85));
+        }
+
+        .route-card__body {
+            padding: 18px
+        }
+
+        .route-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            border: 1px solid var(--line);
+            color: #dbe6ff;
+            font-size: 12px;
+        }
+
+        .route-card h3 {
+            margin: 0 0 10px;
+            font-size: 20px
+        }
+
+        .route-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.65;
+            font-size: 14px
+        }
+
+        .route-card__footer {
+            margin-top: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #dfe7ff;
+            font-size: 13px;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #ffd76a;
+            font-weight: 700;
+        }
+
+        .locked {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 2;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, .35);
+            border: 1px solid rgba(255, 255, 255, .12);
+            backdrop-filter: blur(10px);
+            font-size: 12px;
+        }
+
+        .reviews {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+        }
+
+        .review {
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .review__top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(124, 92, 255, .9), rgba(95, 227, 255, .9));
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            color: #08101f;
+        }
+
+        .review__name {
+            font-weight: 700
+        }
+
+        .review__text {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 14px
+        }
+
+        .review__stars {
+            color: #ffd76a;
+            font-size: 14px;
+            margin-bottom: 10px
+        }
+
+        .footer {
+            margin-top: 28px;
+            padding: 22px 0 34px;
+            color: var(--muted);
+            border-top: 1px solid var(--line);
+            font-size: 14px;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 16px;
+            background: rgba(5, 8, 16, .7);
+            backdrop-filter: blur(10px);
+        }
+
+        .modal.open {
+            display: flex
+        }
+
+        .modal__box {
+            width: min(940px, 100%);
+            display: grid;
+            grid-template-columns: 1.05fr .95fr;
+            background: linear-gradient(180deg, rgba(17, 24, 47, .98), rgba(9, 13, 26, .98));
+            border: 1px solid rgba(255, 255, 255, .1);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .modal__aside {
+            padding: 28px;
+            background:
+                linear-gradient(180deg, rgba(124, 92, 255, .18), rgba(95, 227, 255, .06)),
+                url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=80') center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 100%;
+        }
+
+        .modal__aside h3 {
+            margin: 0;
+            font-size: 28px;
+            line-height: 1.05;
+            letter-spacing: -.03em;
+            max-width: 10ch;
+        }
+
+        .modal__aside p {
+            margin: 14px 0 0;
+            color: rgba(255, 255, 255, .85);
+            line-height: 1.7;
+            max-width: 34ch;
+            font-size: 14px;
+        }
+
+        .modal__form {
+            padding: 28px;
+            position: relative;
+        }
+
+        .modal__close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .05);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            padding: 6px;
+            border-radius: 18px;
+            width: fit-content;
+            margin-bottom: 18px;
+        }
+
+        .tab {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 10px 14px;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary2));
+            color: #08101f;
+        }
+
+        .form {
+            display: none;
+            animation: fadeIn .24s ease;
+        }
+
+        .form.active {
+            display: block
+        }
+
+        .form h4 {
+            margin: 0 0 8px;
+            font-size: 24px
+        }
+
+        .form p {
+            margin: 0 0 18px;
+            color: var(--muted);
+            line-height: 1.6;
+            font-size: 14px
+        }
+
+        .field {
+            margin-bottom: 14px
+        }
+
+        .field label {
+            display: block;
+            margin: 0 0 8px;
+            font-size: 13px;
+            color: #dfe7ff;
+            font-weight: 600;
+        }
+
+        .field input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, .04);
+            color: #fff;
+            outline: none;
+        }
+
+        .field input:focus {
+            border-color: rgba(95, 227, 255, .5);
+            box-shadow: 0 0 0 4px rgba(95, 227, 255, .08)
+        }
+
+        .helper {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .switch {
+            border: none;
+            background: none;
+            color: #8fdfff;
+            padding: 0;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .form__actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            z-index: 150;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(17, 24, 47, .98);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, .12);
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+            transition: .25s;
+            max-width: 320px;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .hint {
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .04);
+            border: 1px solid var(--line);
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .hero {
+                grid-template-columns: 1fr
+            }
+
+            .grid,
+            .reviews {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .modal__box {
+                grid-template-columns: 1fr
+            }
+
+            .modal__aside {
+                min-height: 220px
+            }
+        }
+
+        @media (max-width: 720px) {
+            .nav {
+                display: none
+            }
+
+            .hero__main {
+                padding: 24px
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+                padding: 18px 24px 24px
+            }
+
+            .grid,
+            .reviews {
+                grid-template-columns: 1fr
+            }
+
+            .section-head {
+                flex-direction: column;
+                align-items: flex-start
+            }
+
+            .topbar__inner {
+                padding: 14px 0
+            }
+
+            .modal__form {
+                padding: 20px
+            }
+
+            .modal__aside {
+                padding: 22px
+            }
+
+            h1 {
+                font-size: 34px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="container topbar__inner">
+            <a class="brand" href="./index.html">
+                <div class="brand__logo">G</div>
+                <div>
+                    <div>Muras</div>
+                    <div style="font-size:12px;color:var(--muted);font-weight:500">маркетплейс гидов</div>
+                </div>
+            </a>
+
+            <nav class="nav">
+                <a href="#routes">Маршруты</a>
+                <a href="#reviews">Отзывы</a>
+                <a href="#about">О проекте</a>
+            </nav>
+
+            <button class="auth-btn" id="openAuthBtn">
+                <span class="auth-dot"></span>
+                <span id="authBtnText">Войти / Регистрация</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="hero">
+                <div class="hero__panel">
+                    <div class="hero__main">
+                        <div class="eyebrow"><span></span> Доступ к подробностям открывается после входа</div>
+                        <h1>Откройте лучшие маршруты с гидами из разных регионов</h1>
+                        <p class="lead">
+                            Здесь собраны маршруты, короткие описания и отзывы путешественников. Нажмите на любой
+                            маршрут,
+                            и система предложит войти или зарегистрироваться, чтобы открыть подробности.
+                        </p>
+                        <div class="hero__actions">
+                            <button class="btn btn--primary" id="browseBtn">Смотреть маршруты</button>
+                            <button class="btn btn--ghost" id="authBtn2">Создать аккаунт</button>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat__num">120+</div>
+                            <div class="stat__label">готовых маршрутов от местных гидов</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat__num">4.9/5</div>
+                            <div class="stat__label">средняя оценка по отзывам путешественников</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat__num">24/7</div>
+                            <div class="stat__label">подбор маршрута и доступ к личному кабинету</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hero__side">
+                    <div class="mini-banner">
+                        <div class="mini-banner__tag">Популярное направление недели</div>
+                    </div>
+                    <div class="mini-card">
+                        <h3>Почему это удобно</h3>
+                        <p>
+                            ntrcn jfkwsfsf
+                            fefessefse
+                            efsefsesefsefefsefsefsef
+                            efsefsefsef
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="routes">
+                <div class="section-head">
+                    <div>
+                        <h2>Маршруты</h2>
+                        <p>Нажатие на карточку маршрута до входа откроет форму авторизации поверх страницы.</p>
+                    </div>
+                </div>
+
+                <div class="grid" id="routesGrid"></div>
+
+                <div class="hint" id="about">
+                    Все данные на этой странице пока работают только через localStorage. Бэкенд можно подключить позже
+                    без
+                    полной переделки интерфейса.
+                </div>
+            </section>
+
+            <section id="reviews">
+                <div class="section-head">
+                    <div>
+                        <h2>Отзывы</h2>
+                        <p>Отзывы на главной странице помогают показать доверие к маршрутам и к качеству гидов.</p>
+                    </div>
+                </div>
+
+                <div class="reviews" id="reviewsGrid"></div>
+            </section>
+
+            <footer class="footer">
+                © 2026 Muras — платформа для поиска гидов и маршрутов.
+            </footer>
+        </div>
+    </main>
+
+    <div class="modal" id="authModal" aria-hidden="true">
+        <div class="modal__box">
+            <aside class="modal__aside">
+                <div>
+                    <div class="eyebrow"
+                        style="background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.12);color:#fff">
+                        <span></span> Доступ к полному маршруту
+                    </div>
+                    <h3>Войдите или зарегистрируйтесь</h3>
+                    <p>
+                        После входа вы сможете открыть маршруты, посмотреть полную информацию и перейти на следующую
+                        страницу.
+                    </p>
+                </div>
+                <div style="font-size:13px;color:rgba(255,255,255,.88);line-height:1.7">
+                    Демо-авторизация хранится в localStorage.<br>
+                    Бэкенд пока не нужен.
+                </div>
+            </aside>
+
+            <div class="modal__form">
+                <button class="modal__close" id="closeModalBtn">✕</button>
+
+                <div class="tabs">
+                    <button class="tab active" id="tabLogin">Вход</button>
+                    <button class="tab" id="tabRegister">Регистрация</button>
+                </div>
+
+                <form class="form active" id="loginForm">
+                    <h4>Вход в аккаунт</h4>
+                    <p>Введите данные, которые уже были сохранены в localStorage.</p>
+
+                    <div class="field">
+                        <label for="loginEmail">Почта</label>
+                        <input id="loginEmail" type="email" placeholder="example@mail.com" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="loginPassword">Пароль</label>
+                        <input id="loginPassword" type="password" placeholder="••••••••" required />
+                    </div>
+
+                    <div class="form__actions">
+                        <button class="btn btn--primary" type="submit">Войти</button>
+                        <button class="btn btn--ghost" type="button" id="toRegisterBtn">Нет аккаунта?
+                            Регистрация</button>
+                    </div>
+
+                    <div class="helper">
+                        После успешного входа произойдёт переход на <b>page2.html</b>.
+                    </div>
+                </form>
+
+                <form class="form" id="registerForm">
+                    <h4>Регистрация</h4>
+                    <p>Новый пользователь сохраняется в localStorage, без сервера.</p>
+
+                    <div class="field">
+                        <label for="regName">Имя</label>
+                        <input id="regName" type="text" placeholder="Даниил" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="regEmail">Почта</label>
+                        <input id="regEmail" type="email" placeholder="example@mail.com" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="regPassword">Пароль</label>
+                        <input id="regPassword" type="password" placeholder="Минимум 6 символов" required />
+                    </div>
+
+                    <div class="field">
+                        <label for="regPassword2">Повторите пароль</label>
+                        <input id="regPassword2" type="password" placeholder="Повторите пароль" required />
+                    </div>
+
+                    <div class="form__actions">
+                        <button class="btn btn--primary" type="submit">Зарегистрироваться</button>
+                        <button class="btn btn--ghost" type="button" id="toLoginBtn">Уже есть аккаунт? Войти</button>
+                    </div>
+
+                    <div class="helper">
+                        После регистрации пользователь автоматически войдёт в систему и будет перенаправлен на
+                        <b>page2.html</b>.
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEYS = {
+            users: "guideMarketUsers",
+            currentUser: "guideMarketCurrentUser"
+        };
+
+        const routes = [
+            {
+                id: 1,
+                title: "Горное озеро и смотровые точки",
+                city: "Каракол",
+                duration: "5 часов",
+                level: "Средний",
+                price: "1200 сом",
+                rating: "4.9",
+                guide: "Айбек Т.",
+                image: "https://images.unsplash.com/photo-1501555088652-021faa106b9b?auto=format&fit=crop&w=1200&q=80",
+                desc: "Пеший маршрут вдоль озера с панорамами, остановками и местами для отдыха."
+            },
+            {
+                id: 2,
+                title: "Исторический центр и старый город",
+                city: "Ош",
+                duration: "3 часа",
+                level: "Лёгкий",
+                price: "800 сом",
+                rating: "4.8",
+                guide: "Нурия К.",
+                image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
+                desc: "Прогулка по самым интересным улицам с рассказами об истории и культуре."
+            },
+            {
+                id: 3,
+                title: "Каньон, река и пикник на природе",
+                city: "Чуйская область",
+                duration: "7 часов",
+                level: "Средний",
+                price: "1500 сом",
+                rating: "5.0",
+                guide: "Руслан А.",
+                image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
+                desc: "Маршрут для любителей природы с остановками у самых красивых видов."
+            },
+            {
+                id: 4,
+                title: "Городской маршрут с кафе и прогулкой",
+                city: "Бишкек",
+                duration: "2.5 часа",
+                level: "Лёгкий",
+                price: "600 сом",
+                rating: "4.7",
+                guide: "Алина М.",
+                image: "https://images.unsplash.com/photo-1441829266145-b7a1c1d1b5e0?auto=format&fit=crop&w=1200&q=80",
+                desc: "Уютный маршрут по городу с атмосферными местами, кафе и остановками."
+            },
+            {
+                id: 5,
+                title: "Горный перевал и фотостопы",
+                city: "Иссык-Куль",
+                duration: "6 часов",
+                level: "Средний",
+                price: "1400 сом",
+                rating: "4.9",
+                guide: "Эмир Ж.",
+                image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
+                desc: "Путешествие по горным дорогам с остановками для фото и отдыха."
+            },
+            {
+                id: 6,
+                title: "Закатный маршрут по набережной",
+                city: "Балыкчы",
+                duration: "2 часа",
+                level: "Лёгкий",
+                price: "500 сом",
+                rating: "4.8",
+                guide: "Диана С.",
+                image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+                desc: "Вечерняя прогулка у воды с красивым закатом и спокойной атмосферой."
+            }
+        ];
+
+        const reviews = [
+            {
+                name: "Алена",
+                stars: "★★★★★",
+                text: "Очень удобно выбирать маршрут. Понравилось, что всё красиво оформлено и сразу видно, что доступ к подробностям защищён."
+            },
+            {
+                name: "Максим",
+                stars: "★★★★★",
+                text: "Я зарегистрировался и сразу попал на следующую страницу. Логика работы простая и понятная."
+            },
+            {
+                name: "Дарья",
+                stars: "★★★★☆",
+                text: "Карточки маршрутов выглядят современно, а отзывы помогают быстро понять, какой тур выбрать."
+            }
+        ];
+
+        const routesGrid = document.getElementById("routesGrid");
+        const reviewsGrid = document.getElementById("reviewsGrid");
+        const authModal = document.getElementById("authModal");
+        const toast = document.getElementById("toast");
+
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+        const tabLogin = document.getElementById("tabLogin");
+        const tabRegister = document.getElementById("tabRegister");
+
+        const openAuthBtn = document.getElementById("openAuthBtn");
+        const authBtn2 = document.getElementById("authBtn2");
+        const browseBtn = document.getElementById("browseBtn");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const toRegisterBtn = document.getElementById("toRegisterBtn");
+        const toLoginBtn = document.getElementById("toLoginBtn");
+
+        const currentUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser) || "null");
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+        }
+
+        function openModal(mode = "login") {
+            authModal.classList.add("open");
+            authModal.setAttribute("aria-hidden", "false");
+            if (mode === "register") {
+                switchToRegister();
+            } else {
+                switchToLogin();
+            }
+        }
+
+        function closeModal() {
+            authModal.classList.remove("open");
+            authModal.setAttribute("aria-hidden", "true");
+        }
+
+        function switchToLogin() {
+            tabLogin.classList.add("active");
+            tabRegister.classList.remove("active");
+            loginForm.classList.add("active");
+            registerForm.classList.remove("active");
+        }
+
+        function switchToRegister() {
+            tabLogin.classList.remove("active");
+            tabRegister.classList.add("active");
+            loginForm.classList.remove("active");
+            registerForm.classList.add("active");
+        }
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]");
+        }
+
+        function saveUsers(users) {
+            localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+        }
+
+        function setCurrentUser(user) {
+            localStorage.setItem(STORAGE_KEYS.currentUser, JSON.stringify(user));
+        }
+
+        function renderRoutes() {
+            routesGrid.innerHTML = routes.map(route => `
+        <article class="route-card" data-route-id="${route.id}">
+          <div class="route-card__img" style="background-image:url('${route.image}')">
+            <div class="locked">🔒 Подробнее после входа</div>
+          </div>
+          <div class="route-card__body">
+            <div class="route-meta">
+              <span class="chip">📍 ${route.city}</span>
+              <span class="chip">⏱ ${route.duration}</span>
+              <span class="chip">⚡ ${route.level}</span>
+            </div>
+            <h3>${route.title}</h3>
+            <p>${route.desc}</p>
+            <div class="route-card__footer">
+              <span>Гид: ${route.guide}</span>
+              <span class="rating">★ ${route.rating}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+            document.querySelectorAll(".route-card").forEach(card => {
+                card.addEventListener("click", () => {
+                    const isLoggedIn = !!JSON.parse(localStorage.getItem(STORAGE_KEYS.currentUser) || "null");
+                    if (!isLoggedIn) {
+                        showToast("Сначала войдите или зарегистрируйтесь, чтобы открыть маршрут.");
+                        openModal("login");
+                        return;
+                    }
+                    window.location.href = "./page2.html";
+                });
+            });
+        }
+
+        function renderReviews() {
+            reviewsGrid.innerHTML = reviews.map(review => `
+        <div class="review">
+          <div class="review__top">
+            <div class="avatar">${review.name.slice(0, 1).toUpperCase()}</div>
+            <div>
+              <div class="review__name">${review.name}</div>
+              <div style="color:var(--muted);font-size:13px">Путешественник</div>
+            </div>
+          </div>
+          <div class="review__stars">${review.stars}</div>
+          <p class="review__text">${review.text}</p>
+        </div>
+      `).join("");
+        }
+
+        tabLogin.addEventListener("click", switchToLogin);
+        tabRegister.addEventListener("click", switchToRegister);
+        openAuthBtn.addEventListener("click", () => openModal("login"));
+        authBtn2.addEventListener("click", () => openModal("register"));
+        browseBtn.addEventListener("click", () => {
+            document.getElementById("routes").scrollIntoView({ behavior: "smooth" });
+        });
+        closeModalBtn.addEventListener("click", closeModal);
+
+        authModal.addEventListener("click", (e) => {
+            if (e.target === authModal) closeModal();
+        });
+
+        toRegisterBtn.addEventListener("click", switchToRegister);
+        toLoginBtn.addEventListener("click", switchToLogin);
+
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+            const password = document.getElementById("loginPassword").value.trim();
+
+            const users = getUsers();
+            const foundUser = users.find(u => u.email.toLowerCase() === email && u.password === password);
+
+            if (email === "guide_demo@gmail.com" && password === "guide1234") {
+                localStorage.setItem("isGuide", "true");
+                window.location.href = "guide-cabinet.html";
+            }
+
+            if (!foundUser) {
+                showToast("Неверная почта или пароль.");
+                return;
+            }
+
+            setCurrentUser(foundUser);
+            showToast("Вход выполнен успешно.");
+            setTimeout(() => {
+                window.location.href = "./page2.html";
+            }, 700);
+        });
+
+        registerForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById("regName").value.trim();
+            const email = document.getElementById("regEmail").value.trim().toLowerCase();
+            const password = document.getElementById("regPassword").value.trim();
+            const password2 = document.getElementById("regPassword2").value.trim();
+
+            if (name.length < 2) {
+                showToast("Имя должно содержать минимум 2 символа.");
+                return;
+            }
+
+            if (password.length < 6) {
+                showToast("Пароль должен быть минимум 6 символов.");
+                return;
+            }
+
+            if (password !== password2) {
+                showToast("Пароли не совпадают.");
+                return;
+            }
+
+            const users = getUsers();
+            const exists = users.some(u => u.email.toLowerCase() === email);
+
+            if (exists) {
+                showToast("Пользователь с такой почтой уже существует.");
+                return;
+            }
+
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                password,
+                role: "user"
+            };
+
+            users.push(newUser);
+            saveUsers(users);
+            setCurrentUser(newUser);
+
+            showToast("Регистрация прошла успешно.");
+            setTimeout(() => {
+                window.location.href = "./page2.html";
+            }, 700);
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+
+        renderRoutes();
+        renderReviews();
+
+        if (currentUser) {
+            document.getElementById("authBtnText").textContent = `Войти как ${currentUser.name}`;
+            document.querySelector(".auth-dot").style.background = "var(--success)";
+            document.querySelector(".auth-dot").style.boxShadow = "0 0 0 6px rgba(53,208,127,.12)";
+            openAuthBtn.title = "Вы уже вошли в аккаунт";
+        }
+    </script>
+</body>
+
+</html>
